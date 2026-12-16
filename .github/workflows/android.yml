@@ -1,0 +1,24 @@
+name: Build APK
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    container: barichello/godot-ci:4.3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Godot
+        run: |
+          mkdir -p ~/.config ~/.local/share/godot/export_templates build
+          cp -r /root/.config/godot ~/.config/
+          cp -r /root/.local/share/godot/export_templates/4.3.stable ~/.local/share/godot/export_templates/
+      - name: Export
+        run: |
+          godot --headless --path . --import
+          godot --headless --path . --export-debug "Android" build/shadow-heist.apk
+          test -f build/shadow-heist.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shadow-heist-apk
+          path: build/shadow-heist.apk
