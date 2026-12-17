@@ -1,0 +1,23 @@
+# Godot
+.godot/
+.import/
+*.translation
+export.cfg
+export_credentials.cfg
+
+# Builds
+build/
+*.apk
+*.aab
+*.idsig
+
+# Secrets - never commit
+*.keystore
+*.jks
+.env
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

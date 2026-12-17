@@ -1,0 +1,77 @@
+name: Build Android Debug APK
+
+on:
+  push:
+    branches: [main, dev]
+  workflow_dispatch:
+
+concurrency:
+  group: build-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Export debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install export templates
+        run: |
+          set -euo pipefail
+          VERSION="${GODOT_VERSION:-4.3}"
+          TARGET="$HOME/.local/share/godot/export_templates/${VERSION}.stable"
+          SOURCE="/root/.local/share/godot/export_templates/${VERSION}.stable"
+          if [ ! -d "$TARGET" ]; then
+            mkdir -p "$HOME/.local/share/godot/export_templates"
+            mv "$SOURCE" "$TARGET"
+          fi
+
+      - name: Configure Android toolchain (debug keystore + SDK paths)
+        run: |
+          set -euo pipefail
+          JAVA_HOME_DIR="$(dirname "$(dirname "$(readlink -f "$(which keytool)")")")"
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/lib/android-sdk}}"
+          test -d "$SDK_DIR" || { echo "Android SDK not found at $SDK_DIR"; exit 1; }
+          KEYSTORE="$HOME/debug.keystore"
+          if [ ! -f "$KEYSTORE" ]; then
+            keytool -keyalg RSA -genkeypair -alias androiddebugkey \
+              -keypass android -keystore "$KEYSTORE" -storepass android \
+              -dname "CN=Android Debug,O=Android,C=US" -validity 9999 \
+              -deststoretype pkcs12
+          fi
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/java_sdk_path = "$JAVA_HOME_DIR"
+          export/android/android_sdk_path = "$SDK_DIR"
+          export/android/debug_keystore = "$KEYSTORE"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOF
+
+      - name: Set version code from run number
+        run: sed -i "s/^version\/code=.*/version\/code=${GITHUB_RUN_NUMBER}/" export_presets.cfg
+
+      - name: Import project
+        run: godot --headless --path . --import || true
+
+      - name: Export debug APK
+        run: |
+          set -euo pipefail
+          mkdir -p build/android
+          godot --headless --path . --export-debug "Android" build/android/arrow-masters-debug.apk
+          ls -la build/android
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: arrow-masters-debug-apk
+          path: build/android/arrow-masters-debug.apk
+          retention-days: 14

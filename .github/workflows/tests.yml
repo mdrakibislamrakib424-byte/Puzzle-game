@@ -1,0 +1,30 @@
+name: Unit Tests
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main, dev]
+  workflow_dispatch:
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit-tests:
+    name: Run unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Import project
+        # First import can return a non-zero code on a clean checkout; the test run below is the real gate.
+        run: godot --headless --path . --import || true
+
+      - name: Run unit tests
+        run: godot --headless --path . res://tests/test_runner.tscn
