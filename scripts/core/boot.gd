@@ -1,8 +1,11 @@
 extends Control
 ## Boot scene: shows the app name/version, then moves the game to MENU.
-## Replaced by the real splash/menu flow in Phase 07.
+## Shows the splash, then opens the game scene (real menu flow arrives in Phase 07).
 
 const C = preload("res://scripts/core/constants.gd")
+
+const GAME_SCENE: String = "res://scenes/game/game.tscn"
+const SPLASH_SECONDS: float = 1.2
 
 
 func _ready() -> void:
@@ -18,3 +21,8 @@ func _ready() -> void:
 
 	Log.info("Boot", "Boot complete")
 	GameManager.change_state(GameManager.GameState.MENU)
+
+	await get_tree().create_timer(SPLASH_SECONDS).timeout
+	var err: Error = get_tree().change_scene_to_file(GAME_SCENE)
+	if err != OK:
+		Log.error("Boot", "Cannot open game scene (%s)" % error_string(err))

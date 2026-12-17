@@ -10,7 +10,7 @@ config/description="Professional arrow logic puzzle game"
 run/main_scene="res://scenes/boot/boot.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 config/icon="res://icon.svg"
-config/version="0.1.0"
+config/version="0.1.1"
 
 [autoload]
 
@@ -31,6 +31,10 @@ window/size/viewport_height=1920
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=1
+
+[input_devices]
+
+pointing/emulate_mouse_from_touch=true
 
 [rendering]
 

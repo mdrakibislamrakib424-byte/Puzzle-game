@@ -43,3 +43,16 @@ tools/            Level validator, batch scripts
 
 ## Test
 `godot --headless --path . res://tests/test_runner.tscn`। `tests/unit/test_*.gd` ফাইলের `test_*` ফাংশন নিজে থেকে চলে। GUT পরে Additive ভাবে যোগ করা যাবে।
+
+## Gameplay (Phase 01)
+```
+scripts/grid/direction.gd       ৮ দিক
+scripts/grid/grid_model.gd      Board-এর নিয়ম (Pure Logic)
+scripts/grid/puzzle_session.gd  Life, Move, Undo, Win/Lose
+scripts/grid/level_loader.gd    JSON -> LevelData
+scripts/solver/greedy_solver.gd Solvability ও Difficulty
+scripts/ui/board_view.gd        Board আঁকা, Animation, Tap
+scripts/ui/game_screen.gd       HUD, Button, Overlay
+scripts/ui/palette.gd           সব Colour এক জায়গায়
+```
+Logic (`grid`, `solver`) UI জানে না। UI `PuzzleSession`-এর Signal শুনে Animation চালায়।

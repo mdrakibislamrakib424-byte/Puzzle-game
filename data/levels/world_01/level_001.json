@@ -1,0 +1,18 @@
+{
+  "id": 1,
+  "world": 1,
+  "name": "First Steps",
+  "difficulty": "beginner",
+  "width": 4,
+  "height": 4,
+  "lives": 3,
+  "par_moves": 5,
+  "objective": "clear_all",
+  "arrows": [
+    [3,0,2],
+    [0,1,6],
+    [3,2,6],
+    [0,3,4],
+    [3,3,6]
+  ]
+}
