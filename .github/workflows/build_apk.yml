@@ -22,7 +22,7 @@ jobs:
 
       - name: Install export templates
         run: |
-          set -euo pipefail
+          set -eu
           VERSION="${GODOT_VERSION:-4.3}"
           TARGET="$HOME/.local/share/godot/export_templates/${VERSION}.stable"
           SOURCE="/root/.local/share/godot/export_templates/${VERSION}.stable"
@@ -33,7 +33,7 @@ jobs:
 
       - name: Configure Android toolchain (debug keystore + SDK paths)
         run: |
-          set -euo pipefail
+          set -eu
           JAVA_HOME_DIR="$(dirname "$(dirname "$(readlink -f "$(which keytool)")")")"
           SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/lib/android-sdk}}"
           test -d "$SDK_DIR" || { echo "Android SDK not found at $SDK_DIR"; exit 1; }
@@ -64,7 +64,7 @@ jobs:
 
       - name: Export debug APK
         run: |
-          set -euo pipefail
+          set -eu
           mkdir -p build/android
           godot --headless --path . --export-debug "Android" build/android/arrow-masters-debug.apk
           ls -la build/android
