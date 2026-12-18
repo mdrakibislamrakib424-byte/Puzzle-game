@@ -4,6 +4,18 @@ Format: [Keep a Changelog](https://keepachangelog.com) | Versioning: [SemVer](ht
 
 ## [Unreleased]
 
+## [0.2.0] - Phase 01 complete
+### Added
+- Arrow types: long, curved, double, rotating, locked, hidden, multi-colored (ordered), special, moving, frozen, explosive (chain reaction)
+- Grid types: irregular (holes, walls), multi-layer, expandable
+- Modes: unlimited practice, no-mistake challenge, one-time recovery
+- Optional double-tap confirm, selection highlight, tap animation, nearest-arrow touch picking, release check and debounce
+- Exact solver for order-dependent boards, solver facade
+- Snapshot-based undo covering every mechanic
+- 20 new levels (11-30) introducing each mechanic
+### Changed
+- GridModel rewritten around arrow objects; Part 1 API kept compatible
+
 ## [0.1.1] - Phase 01 Part 1: Core Gameplay
 ### Added
 - Grid model with 8-direction arrows, blocked/exit detection, undo

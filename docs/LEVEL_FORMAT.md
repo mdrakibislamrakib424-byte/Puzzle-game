@@ -42,3 +42,55 @@ Arrow সরালে শুধু জায়গা খালি হয়, �
 
 ## নতুন Level যোগ
 ১. পরের নম্বরে নতুন JSON ফাইল বানাও। ২. Push করো। CI Test নিজেই যাচাই করবে।
+
+---
+
+# Phase 01 Part 2: উন্নত Arrow ও Board
+
+## Arrow Object Format
+সাধারণ Arrow `[x, y, dir]`। বিশেষ Arrow Object:
+
+```json
+{"x": 2, "y": 3, "dir": 0, "type": "curved", "bend": 2, "turn": 1}
+```
+
+| Field | অর্থ |
+|---|---|
+| `type` | `normal`, `curved`, `double`, `rotating`, `moving`, `explosive`, `special` |
+| `length` | Long Arrow (২–৪ ঘর, শুধু `normal`)। Head `x,y`, শরীর পেছনে |
+| `layer` | ০ = নিচে। উপরের Layer নিচেরটাকে ঢেকে রাখে |
+| `lock` | এতগুলো Arrow সরানোর আগে Tap করা যাবে না |
+| `hidden` | `true` হলে প্রথম Tap-এ শুধু দিক প্রকাশ পায় |
+| `frozen` | `true` হলে পাশের (উপর/নিচ/ডান/বাঁ) কোনো Arrow সরলে বরফ গলে |
+| `color` | রঙের নম্বর (০ থেকে)। Level-এ `ordered_colors` থাকলে ছোট নম্বর আগে |
+| `bend`, `turn` | Curved: `bend` ঘর সোজা, তারপর ৯০° (`1` ঘড়ির কাঁটার দিকে, `-1` উল্টো) |
+| `patrol` | Moving: প্রতিটি সফল Move-এর পর এই দিকে ১ ঘর যায়, বাধা পেলে উল্টো ঘোরে |
+
+## Arrow ধরনের নিয়ম
+- **Long:** পুরো শরীর একসাথে সরে, শরীরের যেকোনো ঘরে Tap চলে।
+- **Curved:** সোজা `bend` ঘর, তারপর বাঁক নিয়ে Board-এর কিনারা পর্যন্ত পথ ফাঁকা থাকতে হবে।
+- **Double:** দুই দিকের যেকোনো একটি পথ ফাঁকা হলেই বের হয়।
+- **Rotating:** আটকে থাকলে ভুল গণ্য হয় না, ৯০° ঘুরে যায় (Move গোনা হয়)।
+- **Locked:** `lock` সংখ্যক Arrow সরার আগে Tap করলে কিছু হয় না (Life কমে না)।
+- **Hidden:** প্রথম Tap দিক দেখায়, দ্বিতীয় Tap থেকে স্বাভাবিক।
+- **Frozen:** পাশের Arrow সরলে গলে। আগে Tap করলে কিছু হয় না।
+- **Explosive:** সরে গেলে চারপাশের (৮ ঘর) Arrow ধ্বংস হয়; পাশের Explosive Arrow-ও ফাটে (Chain Reaction)।
+- **Special:** সোনালি রত্ন। বিস্ফোরণে ধ্বংস হয় না। সংগ্রহ করলে Gems গোনা হয়।
+- **Moving:** প্রতিটি সফল Exit-এর পর ১ ঘর চলে।
+- **Ordered colors:** ভুল ক্রমে Tap করলে ভুল গণ্য হয়।
+
+## Board ধরন
+```json
+"holes": [[0,0],[3,2]],
+"walls": [[2,2]],
+"ordered_colors": true,
+"expansions": [{"after": 4, "width": 6, "height": 6, "arrows": [[4,4,0]]}]
+```
+- `holes`: খালি জায়গা (Board-এর আকার বদলায়)। Arrow বসানো যায় না, পথ আটকায় না।
+- `walls`: স্থির বাধা। পথ আটকায়।
+- `expansions`: `after` সংখ্যক Arrow সরলে Board বড় হয় এবং নতুন Arrow আসে। Level তখনই জেতা যখন সেগুলোও শেষ।
+- Layer: একই ঘরে ভিন্ন `layer`-এর Arrow থাকতে পারে।
+
+## Solver
+Order-নির্ভর নয় এমন Level-এ দ্রুত Greedy Solver (`greedy_solver.gd`)। Moving Arrow বা Expansion থাকলে Exact Solver (`exact_solver.gd`)। এই ধরনের Level ছোট রাখো।
+`puzzle_solver.gd` নিজে বেছে নেয়। CI প্রতিটি Level যাচাই করে।

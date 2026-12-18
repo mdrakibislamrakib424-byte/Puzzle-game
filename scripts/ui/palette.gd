@@ -29,3 +29,13 @@ const ARROW_COLORS: Array = [
 	Color(0.702, 0.533, 1.000),
 	Color(0.345, 0.902, 0.627),
 ]
+
+## Special-arrow and obstacle colours (Phase 01 Part 2)
+const WALL: Color = Color(0.231, 0.263, 0.471)
+const WALL_TOP: Color = Color(0.333, 0.376, 0.651)
+const ICE: Color = Color(0.749, 0.914, 1.000, 0.50)
+const ICE_EDGE: Color = Color(0.902, 0.965, 1.000, 0.90)
+const EXPLOSIVE: Color = Color(1.000, 0.478, 0.271)
+const SPECIAL: Color = Color(1.000, 0.784, 0.341)
+const BADGE: Color = Color(0.071, 0.082, 0.180, 0.92)
+const SELECT: Color = Color(1.000, 0.784, 0.341)

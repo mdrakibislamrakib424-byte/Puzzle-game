@@ -6,6 +6,9 @@ const LevelData = preload("res://scripts/grid/level_data.gd")
 const LEVELS_PER_WORLD: int = 50
 const MAX_LEVELS: int = 500
 const PATH_FORMAT: String = "res://data/levels/world_%02d/level_%03d.json"
+const KNOWN_TYPES: Array[String] = [
+	"normal", "curved", "double", "rotating", "moving", "explosive", "special",
+]
 
 
 static func path_for(level_id: int) -> String:
@@ -46,8 +49,7 @@ static func parse_dictionary(raw: Dictionary) -> LevelData:
 	for key: String in ["id", "width", "height", "arrows"]:
 		if not raw.has(key):
 			return null
-	var entries: Variant = raw["arrows"]
-	if not (entries is Array):
+	if not (raw["arrows"] is Array):
 		return null
 
 	var level: LevelData = LevelData.new()
@@ -59,12 +61,77 @@ static func parse_dictionary(raw: Dictionary) -> LevelData:
 	level.height = int(raw["height"])
 	level.lives = int(raw.get("lives", 3))
 	level.par_moves = int(raw.get("par_moves", 0))
+	level.ordered_colors = bool(raw.get("ordered_colors", false))
 	if level.width <= 0 or level.height <= 0 or level.lives <= 0:
 		return null
 
-	for entry: Variant in entries:
-		if not (entry is Array) or (entry as Array).size() != 3:
+	for entry: Variant in raw["arrows"]:
+		var spec: Dictionary = parse_arrow(entry)
+		if spec.is_empty():
 			return null
-		var values: Array = entry
-		level.arrows.append(Vector3i(int(values[0]), int(values[1]), int(values[2])))
+		level.specs.append(spec)
+		level.arrows.append(Vector3i(int(spec["x"]), int(spec["y"]), int(spec["dir"])))
+
+	if not _read_cells(raw.get("holes", []), level.holes):
+		return null
+	if not _read_cells(raw.get("walls", []), level.walls):
+		return null
+
+	var expansions: Variant = raw.get("expansions", [])
+	if not (expansions is Array):
+		return null
+	for item: Variant in expansions:
+		if not (item is Dictionary) or not (item as Dictionary).has("after"):
+			return null
+		var info: Dictionary = item
+		var new_arrows: Array[Dictionary] = []
+		var raw_new: Variant = info.get("arrows", [])
+		if not (raw_new is Array):
+			return null
+		for entry: Variant in raw_new:
+			var spec: Dictionary = parse_arrow(entry)
+			if spec.is_empty():
+				return null
+			new_arrows.append(spec)
+		level.expansions.append({
+			"after": int(info["after"]),
+			"width": int(info.get("width", level.width)),
+			"height": int(info.get("height", level.height)),
+			"arrows": new_arrows,
+		})
 	return level
+
+
+## Converts [x, y, dir] or an object into a normalised spec. Empty dictionary = invalid.
+static func parse_arrow(entry: Variant) -> Dictionary:
+	if entry is Array:
+		var values: Array = entry
+		if values.size() != 3:
+			return {}
+		return {"x": int(values[0]), "y": int(values[1]), "dir": int(values[2]), "type": "normal"}
+	if entry is Dictionary:
+		var raw: Dictionary = entry
+		for key: String in ["x", "y", "dir"]:
+			if not raw.has(key):
+				return {}
+		var kind: String = str(raw.get("type", "normal"))
+		if not (kind in KNOWN_TYPES):
+			return {}
+		var spec: Dictionary = raw.duplicate()
+		spec["x"] = int(raw["x"])
+		spec["y"] = int(raw["y"])
+		spec["dir"] = int(raw["dir"])
+		spec["type"] = kind
+		return spec
+	return {}
+
+
+static func _read_cells(raw: Variant, target: Array[Vector2i]) -> bool:
+	if not (raw is Array):
+		return false
+	for item: Variant in raw:
+		if not (item is Array) or (item as Array).size() != 2:
+			return false
+		var pair: Array = item
+		target.append(Vector2i(int(pair[0]), int(pair[1])))
+	return true

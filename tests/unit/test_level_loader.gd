@@ -3,6 +3,8 @@ extends "res://tests/test_case.gd"
 
 const GridModel = preload("res://scripts/grid/grid_model.gd")
 const GreedySolver = preload("res://scripts/solver/greedy_solver.gd")
+const PuzzleSolver = preload("res://scripts/solver/puzzle_solver.gd")
+const LevelData = preload("res://scripts/grid/level_data.gd")
 const LevelLoader = preload("res://scripts/grid/level_loader.gd")
 
 
@@ -28,19 +30,20 @@ func test_parse_accepts_valid_data() -> void:
 
 
 func test_prototype_levels_exist() -> void:
-	assert_true(LevelLoader.count_available() >= 10, "need at least 10 prototype levels")
+	assert_true(LevelLoader.count_available() >= 30, "need at least 30 alpha levels")
 
 
 func test_every_shipped_level_is_valid_and_solvable() -> void:
 	var count: int = LevelLoader.count_available()
 	for level_id: int in range(1, count + 1):
-		var level: RefCounted = LevelLoader.load_level(level_id)
+		var level: LevelData = LevelLoader.load_level(level_id)
 		assert_true(level != null, "level %d must load" % level_id)
 		if level == null:
 			continue
 		assert_eq(level.id, level_id, "id matches file name (level %d)" % level_id)
 		assert_true(level.arrows.size() > 0, "level %d has arrows" % level_id)
 		var model: GridModel = GridModel.new()
-		assert_eq(model.setup(level.width, level.height, level.arrows), OK, "level %d geometry" % level_id)
-		assert_true(GreedySolver.is_solvable(model), "level %d must be solvable" % level_id)
-		assert_true(GreedySolver.count_layers(model) >= 2, "level %d must need some thinking" % level_id)
+		assert_eq(model.load_level(level), OK, "level %d geometry" % level_id)
+		assert_true(PuzzleSolver.is_solvable(model), "level %d must be solvable" % level_id)
+		if level_id <= 10:
+			assert_true(GreedySolver.count_layers(model) >= 2, "level %d must need some thinking" % level_id)

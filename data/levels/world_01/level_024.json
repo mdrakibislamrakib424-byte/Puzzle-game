@@ -1,0 +1,26 @@
+{
+  "id": 24,
+  "world": 1,
+  "name": "Chain Reaction",
+  "difficulty": "medium",
+  "width": 6,
+  "height": 6,
+  "lives": 3,
+  "par_moves": 10,
+  "objective": "clear_all",
+  "arrows": [
+    [4,0,4],
+    [0,1,0],
+    {"x":3,"y":1,"dir":4,"type":"explosive"},
+    [5,1,4],
+    [2,2,4],
+    [3,2,6],
+    {"x":1,"y":3,"dir":0,"type":"explosive"},
+    [3,3,0],
+    {"x":4,"y":3,"dir":4,"type":"explosive"},
+    [1,4,2],
+    {"x":3,"y":4,"dir":0,"type":"explosive"},
+    {"x":1,"y":5,"dir":6,"type":"explosive"},
+    [3,5,2]
+  ]
+}

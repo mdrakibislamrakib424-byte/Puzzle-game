@@ -56,3 +56,12 @@ scripts/ui/game_screen.gd       HUD, Button, Overlay
 scripts/ui/palette.gd           সব Colour এক জায়গায়
 ```
 Logic (`grid`, `solver`) UI জানে না। UI `PuzzleSession`-এর Signal শুনে Animation চালায়।
+
+## Phase 01 Part 2 যোগ
+```
+scripts/arrows/arrow.gd           Arrow-এর ডেটা (ধরন, দিক, ঘর, Layer ...)
+scripts/solver/greedy_solver.gd   Order-নির্ভর নয় এমন Board
+scripts/solver/exact_solver.gd    Moving/Expansion Board (DFS + Memo)
+scripts/solver/puzzle_solver.gd   সঠিক Solver বেছে নেয়
+```
+Undo এখন Board-এর Snapshot ধরে রাখে, তাই নতুন Mechanic যোগ করলেও Undo নিজে থেকে কাজ করে।

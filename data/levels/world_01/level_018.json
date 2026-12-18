@@ -1,0 +1,22 @@
+{
+  "id": 18,
+  "world": 1,
+  "name": "Padlock",
+  "difficulty": "normal",
+  "width": 5,
+  "height": 5,
+  "lives": 3,
+  "par_moves": 9,
+  "objective": "clear_all",
+  "arrows": [
+    [1,0,4],
+    {"x":4,"y":0,"dir":2,"lock":5},
+    [3,1,4],
+    [4,1,6],
+    [0,2,4],
+    [3,2,6],
+    [4,2,2],
+    [1,3,6],
+    {"x":1,"y":4,"dir":2,"lock":3}
+  ]
+}

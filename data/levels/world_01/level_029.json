@@ -1,0 +1,29 @@
+{
+  "id": 29,
+  "world": 1,
+  "name": "Mixed Bag",
+  "difficulty": "hard",
+  "width": 6,
+  "height": 6,
+  "lives": 3,
+  "par_moves": 18,
+  "objective": "clear_all",
+  "arrows": [
+    [0,0,0],
+    {"x":1,"y":0,"dir":6,"frozen":true},
+    {"x":4,"y":0,"dir":0,"type":"double"},
+    {"x":0,"y":1,"dir":6,"length":2},
+    {"x":3,"y":1,"dir":6,"type":"curved","bend":3,"turn":1},
+    {"x":0,"y":2,"dir":6,"type":"double"},
+    {"x":1,"y":2,"dir":2,"type":"curved","bend":2,"turn":-1},
+    [0,3,2],
+    {"x":3,"y":3,"dir":4,"hidden":true},
+    [5,3,4],
+    [2,4,0],
+    {"x":3,"y":4,"dir":6,"length":2},
+    {"x":0,"y":5,"dir":4,"type":"rotating"},
+    {"x":1,"y":5,"dir":6,"lock":5},
+    {"x":2,"y":5,"dir":0,"frozen":true},
+    {"x":3,"y":5,"dir":0,"type":"rotating"}
+  ]
+}

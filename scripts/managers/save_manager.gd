@@ -148,6 +148,7 @@ func default_data() -> Dictionary:
 			"reduced_motion": false,
 			"high_contrast": false,
 			"colorblind_mode": false,
+			"double_tap_confirm": false,
 			"language": C.DEFAULT_LANGUAGE,
 		},
 		C.SECTION_STATS: {
