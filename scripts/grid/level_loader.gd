@@ -122,6 +122,16 @@ static func parse_arrow(entry: Variant) -> Dictionary:
 		spec["y"] = int(raw["y"])
 		spec["dir"] = int(raw["dir"])
 		spec["type"] = kind
+		if raw.has("body"):
+			if not (raw["body"] is Array):
+				return {}
+			var clean_body: Array = []
+			for item: Variant in raw["body"]:
+				if not (item is Array) or (item as Array).size() != 2:
+					return {}
+				var pair: Array = item
+				clean_body.append([int(pair[0]), int(pair[1])])
+			spec["body"] = clean_body
 		return spec
 	return {}
 

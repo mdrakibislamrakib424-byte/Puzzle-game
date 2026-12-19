@@ -3,6 +3,12 @@
 Format: [Keep a Changelog](https://keepachangelog.com) | Versioning: [SemVer](https://semver.org)
 
 ## [Unreleased]
+### Changed
+- Maze levels 1-80 regenerated: every board is now completely filled with snake arrows
+- Levels 1-10 gentle, 11-20 harder, 21-80 very hard but always solvable (more snakes, longer chains)
+- Level test now checks full boards and the 3 difficulty tiers (4 / 8 / 12 / 20 rounds)
+### Added
+- `tools/generate_levels.py` (reproducible level generator, solvable by construction)
 
 ## [0.3.0] - Maze redesign
 ### Added

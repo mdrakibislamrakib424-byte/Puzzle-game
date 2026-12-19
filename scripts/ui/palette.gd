@@ -39,3 +39,8 @@ const EXPLOSIVE: Color = Color(1.000, 0.478, 0.271)
 const SPECIAL: Color = Color(1.000, 0.784, 0.341)
 const BADGE: Color = Color(0.071, 0.082, 0.180, 0.92)
 const SELECT: Color = Color(1.000, 0.784, 0.341)
+
+## Maze look
+const DOT: Color = Color(0.560, 0.630, 0.840, 0.20)
+const PANEL_DARK: Color = Color(0.090, 0.105, 0.230)
+const LOCK_GREY: Color = Color(0.45, 0.50, 0.70)

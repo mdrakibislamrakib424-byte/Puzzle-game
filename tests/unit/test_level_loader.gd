@@ -46,10 +46,18 @@ func test_every_shipped_level_is_valid_and_solvable() -> void:
 		assert_eq(model.load_level(level), OK, "level %d geometry" % level_id)
 		assert_true(PuzzleSolver.is_solvable(model), "level %d must be solvable" % level_id)
 		if level_id <= 80:
-			# Maze levels: easy start, clearly harder after level 10.
-			var needed: int = 4 if level_id <= 10 else 8
+			# Maze levels: the board is completely filled with snakes.
+			# 1-10 gentle, 11-20 harder, 21+ very hard but always solvable.
+			var needed: int = 4
+			if level_id > 50:
+				needed = 20
+			elif level_id > 20:
+				needed = 12
+			elif level_id > 10:
+				needed = 8
 			assert_true(GreedySolver.count_layers(model) >= needed, "maze level %d is too easy" % level_id)
 			assert_true(model.arrow_count() >= 8, "maze level %d needs more snakes" % level_id)
+			assert_eq(model.get_occupied_cells().size(), level.width * level.height, "maze level %d must be completely filled" % level_id)
 
 
 func test_boards_grow_from_level_to_level() -> void:

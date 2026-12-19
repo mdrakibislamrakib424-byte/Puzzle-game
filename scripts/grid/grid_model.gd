@@ -100,14 +100,29 @@ func add_arrow(spec: Dictionary) -> Error:
 	arrow.dir = int(spec.get("dir", 0))
 	if not Direction.is_valid(arrow.dir):
 		return ERR_INVALID_DATA
-	var length: int = maxi(int(spec.get("length", 1)), 1)
-	if length > 1 and arrow.kind != Arrow.Kind.NORMAL:
-		return ERR_INVALID_DATA
-
 	var head: Vector2i = Vector2i(int(spec.get("x", -1)), int(spec.get("y", -1)))
-	var step: Vector2i = Direction.to_vector(arrow.dir)
-	for i: int in length:
-		arrow.cells.append(head - step * i)
+	var body: Variant = spec.get("body", [])
+	if body is Array and not (body as Array).is_empty():
+		# Bent "snake" arrow: head first, then body cells (each next to the previous).
+		if arrow.kind != Arrow.Kind.NORMAL:
+			return ERR_INVALID_DATA
+		arrow.cells.append(head)
+		for item: Variant in body:
+			if not (item is Array) or (item as Array).size() != 2:
+				return ERR_INVALID_DATA
+			var segment: Array = item
+			var cell: Vector2i = Vector2i(int(segment[0]), int(segment[1]))
+			var previous: Vector2i = arrow.cells[arrow.cells.size() - 1]
+			if absi(cell.x - previous.x) + absi(cell.y - previous.y) != 1 or arrow.cells.has(cell):
+				return ERR_INVALID_DATA
+			arrow.cells.append(cell)
+	else:
+		var length: int = maxi(int(spec.get("length", 1)), 1)
+		if length > 1 and arrow.kind != Arrow.Kind.NORMAL:
+			return ERR_INVALID_DATA
+		var step: Vector2i = Direction.to_vector(arrow.dir)
+		for i: int in length:
+			arrow.cells.append(head - step * i)
 
 	arrow.layer = int(spec.get("layer", 0))
 	arrow.color = int(spec.get("color", -1))

@@ -36,3 +36,14 @@ func test_holes_walls_and_expansions() -> void:
 
 func test_bad_cells_are_rejected() -> void:
 	assert_true(LevelLoader.parse_dictionary({"id": 1, "width": 2, "height": 2, "arrows": [], "holes": [[1]]}) == null)
+
+
+func test_body_cells_are_parsed_and_validated() -> void:
+	var level: RefCounted = LevelLoader.parse_dictionary({
+		"id": 1, "width": 4, "height": 4,
+		"arrows": [{"x": 2, "y": 0, "dir": 2, "body": [[1, 0], [1, 1]]}],
+	})
+	assert_true(level != null)
+	assert_eq(level.specs[0]["body"], [[1, 0], [1, 1]])
+	assert_true(LevelLoader.parse_dictionary({"id": 1, "width": 4, "height": 4,
+			"arrows": [{"x": 2, "y": 0, "dir": 2, "body": [[1]]}]}) == null)
