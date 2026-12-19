@@ -1,0 +1,22 @@
+{
+  "id": 95,
+  "world": 2,
+  "name": "Both Ways",
+  "difficulty": "easy",
+  "width": 5,
+  "height": 5,
+  "lives": 3,
+  "par_moves": 9,
+  "objective": "clear_all",
+  "arrows": [
+    [1,0,2],
+    {"x":2,"y":0,"dir":6,"type":"double"},
+    [3,0,2],
+    {"x":1,"y":1,"dir":2,"type":"double"},
+    [1,2,2],
+    [2,2,2],
+    {"x":3,"y":2,"dir":6,"type":"double"},
+    [2,4,0],
+    {"x":4,"y":4,"dir":4,"type":"double"}
+  ]
+}

@@ -33,3 +33,14 @@
 ## Level ও Solver
 - [x] ৩০টি যাচাইকৃত Level (Alpha Milestone)
 - [x] Greedy ও Exact Solver, CI-তে স্বয়ংক্রিয় যাচাই
+
+## v0.2.1 - Maze আপডেট
+- [x] Arrow এখন লম্বা, বাঁকা সাপের মতো লাইন (শরীর অনুসরণ করে বেরোয়)
+- [x] ৫০টি Maze Level: ঘন Board, ৮–১৪ ধাপের নির্ভরতা, প্রতিটি যাচাইকৃত
+- [x] Level তালিকা (LEVELS বোতাম): যেকোনো Level বেছে খেলা যায়, Star দেখা যায়
+- [x] আগের ৩০টি Level এখন Mechanic Lab (৫১–৮০)
+
+## v0.3.0
+- [x] ৬টি Theme (Board ও লাইনের রং আলাদা), সরু লাইনের "Paper" Theme ডিফল্ট
+- [x] নিজের Background ছবি (Gallery থেকে), Dim ঠিক করা যায়
+- [x] ৮০টি Maze Level: ছোট Board থেকে ক্রমশ বড়, ১০-এর পর স্পষ্ট কঠিন

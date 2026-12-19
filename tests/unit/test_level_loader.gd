@@ -30,7 +30,7 @@ func test_parse_accepts_valid_data() -> void:
 
 
 func test_prototype_levels_exist() -> void:
-	assert_true(LevelLoader.count_available() >= 30, "need at least 30 alpha levels")
+	assert_true(LevelLoader.count_available() >= 110, "need 80 maze levels and 30 mechanic levels")
 
 
 func test_every_shipped_level_is_valid_and_solvable() -> void:
@@ -45,5 +45,23 @@ func test_every_shipped_level_is_valid_and_solvable() -> void:
 		var model: GridModel = GridModel.new()
 		assert_eq(model.load_level(level), OK, "level %d geometry" % level_id)
 		assert_true(PuzzleSolver.is_solvable(model), "level %d must be solvable" % level_id)
-		if level_id <= 10:
-			assert_true(GreedySolver.count_layers(model) >= 2, "level %d must need some thinking" % level_id)
+		if level_id <= 80:
+			# Maze levels: easy start, clearly harder after level 10.
+			var needed: int = 4 if level_id <= 10 else 8
+			assert_true(GreedySolver.count_layers(model) >= needed, "maze level %d is too easy" % level_id)
+			assert_true(model.arrow_count() >= 8, "maze level %d needs more snakes" % level_id)
+
+
+func test_boards_grow_from_level_to_level() -> void:
+	var previous_area: int = 0
+	var first_area: int = 0
+	var last_area: int = 0
+	for level_id: int in range(1, 81):
+		var level: LevelData = LevelLoader.load_level(level_id)
+		var area: int = level.width * level.height
+		assert_true(area >= previous_area, "level %d must not be smaller than level %d" % [level_id, level_id - 1])
+		if level_id == 1:
+			first_area = area
+		last_area = area
+		previous_area = area
+	assert_true(last_area >= first_area * 5, "level 80 should be much bigger than level 1")

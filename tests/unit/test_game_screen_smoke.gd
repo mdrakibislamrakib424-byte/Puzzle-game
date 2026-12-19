@@ -15,6 +15,16 @@ func test_game_screen_builds_and_accepts_taps() -> void:
 	screen._on_restart_pressed()
 	for i: int in 3:
 		screen._on_mode_pressed()  # cycles Normal -> Practice -> No mistake -> Normal
+	screen._open_settings()
+	assert_true(screen._settings_overlay.visible, "settings open")
+	screen._close_settings()
+	screen._open_level_select()
+	await host.get_tree().process_frame
+	await host.get_tree().process_frame
+	assert_true(screen._select_overlay.visible, "level list opens")
+	assert_true(screen._select_grid.get_child_count() >= 80, "all levels are listed")
+	screen._on_level_selected(2)
+	assert_false(screen._select_overlay.visible)
 	await host.get_tree().process_frame
 	screen.queue_free()
 	await host.get_tree().process_frame

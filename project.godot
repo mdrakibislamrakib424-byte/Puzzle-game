@@ -10,13 +10,14 @@ config/description="Professional arrow logic puzzle game"
 run/main_scene="res://scenes/boot/boot.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 config/icon="res://icon.svg"
-config/version="0.2.0"
+config/version="0.3.0"
 
 [autoload]
 
 EventBus="*res://scripts/core/event_bus.gd"
 Log="*res://scripts/core/log.gd"
 SaveManager="*res://scripts/managers/save_manager.gd"
+ThemeManager="*res://scripts/managers/theme_manager.gd"
 AudioManager="*res://scripts/managers/audio_manager.gd"
 GameManager="*res://scripts/managers/game_manager.gd"
 

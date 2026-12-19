@@ -4,6 +4,25 @@ Format: [Keep a Changelog](https://keepachangelog.com) | Versioning: [SemVer](ht
 
 ## [Unreleased]
 
+## [0.3.0] - Maze redesign
+### Added
+- Six colour themes (Paper default, Night, Ocean, Forest, Sunset, Graphite) with thin flat lines or glossy lines
+- Custom background picture from the phone gallery, adjustable dimming
+- Settings screen
+- 80 maze levels: every board a little bigger than the one before, easy until level 10, clearly harder after
+### Changed
+- Mechanic levels moved to 81-110
+- Theme manager autoload; theme and background saved in the save file
+
+## [0.2.1] - Maze update
+### Added
+- Bent "snake" arrows (`body` cells) that slide out along their own body
+- 50 dense Maze levels (World 1), generated so every one is solvable and needs 6+ rounds of planning
+- Level list screen (LEVELS button), stars per level, Android back button support
+### Changed
+- Arrows are drawn as rounded snake lines with arrow heads (outline, highlight, shadow)
+- Earlier mechanic levels moved to World 2 (levels 51-80)
+
 ## [0.2.0] - Phase 01 complete
 ### Added
 - Arrow types: long, curved, double, rotating, locked, hidden, multi-colored (ordered), special, moving, frozen, explosive (chain reaction)

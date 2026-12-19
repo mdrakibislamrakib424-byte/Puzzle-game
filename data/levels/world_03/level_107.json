@@ -1,0 +1,26 @@
+{
+  "id": 107,
+  "world": 3,
+  "name": "Two Floors",
+  "difficulty": "hard",
+  "width": 5,
+  "height": 5,
+  "lives": 3,
+  "par_moves": 13,
+  "objective": "clear_all",
+  "arrows": [
+    [0,0,0],
+    {"x":0,"y":0,"dir":6,"layer":1},
+    [3,0,6],
+    {"x":3,"y":0,"dir":6,"layer":1},
+    [1,1,2],
+    [2,1,4],
+    [1,2,4],
+    [3,3,0],
+    {"x":3,"y":3,"dir":0,"layer":1},
+    [4,3,2],
+    [1,4,2],
+    {"x":1,"y":4,"dir":4,"layer":1},
+    [3,4,2]
+  ]
+}

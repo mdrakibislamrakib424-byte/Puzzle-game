@@ -1,7 +1,7 @@
 extends "res://tests/test_case.gd"
 ## Sanity checks for project-level configuration.
 
-const AUTOLOADS: Array[String] = ["EventBus", "Log", "SaveManager", "AudioManager", "GameManager"]
+const AUTOLOADS: Array[String] = ["EventBus", "Log", "SaveManager", "ThemeManager", "AudioManager", "GameManager"]
 
 
 func test_portrait_resolution() -> void:

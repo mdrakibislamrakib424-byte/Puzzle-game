@@ -149,6 +149,9 @@ func default_data() -> Dictionary:
 			"high_contrast": false,
 			"colorblind_mode": false,
 			"double_tap_confirm": false,
+			"theme": "paper",
+			"custom_background": false,
+			"bg_dim": 0.25,
 			"language": C.DEFAULT_LANGUAGE,
 		},
 		C.SECTION_STATS: {

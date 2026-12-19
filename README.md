@@ -4,7 +4,7 @@ Professional arrow logic puzzle game for Android, built with **Godot 4.3**.
 Offline first. 500 levels, 10 worlds, 35+ mechanics (see `docs/ROADMAP.md`).
 
 ## Status
-**Phase 01 - Core Gameplay complete** (v0.2.0): all arrow and grid types, 30 levels. See `docs/PHASE_01_PROGRESS.md`.
+**Phase 01 - Core Gameplay complete** (v0.3.0): snake-maze arrows, themes, own background, 110 levels. See `docs/PHASE_01_PROGRESS.md`.
 
 ## Workflow
 Code lives on GitHub. GitHub Actions runs unit tests and builds the APK on every push to `dev` / `main`.
@@ -18,6 +18,7 @@ Download the APK from **Actions -> Build Android Debug APK -> Artifacts**.
 - `docs/PHASE_00_CHECKLIST.md` - Phase 00 Definition of Done
 - `docs/PHASE_01_PROGRESS.md` - Phase 01 progress
 - `docs/LEVEL_FORMAT.md` - level JSON format
+- `docs/THEMES.md` - themes and background picture
 
 ## Run tests locally (optional)
 ```
