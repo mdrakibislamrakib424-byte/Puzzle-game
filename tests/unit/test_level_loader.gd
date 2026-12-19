@@ -30,7 +30,7 @@ func test_parse_accepts_valid_data() -> void:
 
 
 func test_prototype_levels_exist() -> void:
-	assert_true(LevelLoader.count_available() >= 110, "need 80 maze levels and 30 mechanic levels")
+	assert_true(LevelLoader.count_available() >= 200, "need 80 maze levels, 30 mechanic levels and 90 challenges")
 
 
 func test_every_shipped_level_is_valid_and_solvable() -> void:
@@ -45,25 +45,22 @@ func test_every_shipped_level_is_valid_and_solvable() -> void:
 		var model: GridModel = GridModel.new()
 		assert_eq(model.load_level(level), OK, "level %d geometry" % level_id)
 		assert_true(PuzzleSolver.is_solvable(model), "level %d must be solvable" % level_id)
+		assert_true(level.width <= 15 and level.height <= 20, "level %d board is too big for thick lines" % level_id)
 		if level_id <= 80:
-			# Maze levels: the board is completely filled with snakes.
-			# 1-10 gentle, 11-20 harder, 21+ very hard but always solvable.
+			# Maze levels: the board is completely filled with short twisting snakes.
+			# 1-4 gentle, from 5 on very hard but always solvable.
 			var needed: int = 4
-			if level_id > 50:
-				needed = 20
-			elif level_id > 20:
-				needed = 12
-			elif level_id > 10:
-				needed = 8
+			if level_id >= 5:
+				needed = maxi(8, int(model.arrow_count() * 0.4))
 			assert_true(GreedySolver.count_layers(model) >= needed, "maze level %d is too easy" % level_id)
 			assert_true(model.arrow_count() >= 8, "maze level %d needs more snakes" % level_id)
 			assert_eq(model.get_occupied_cells().size(), level.width * level.height, "maze level %d must be completely filled" % level_id)
 
 
-## Levels 81-110 (Mechanic Lab): snake boards that are completely filled, one new rule per level.
+## Levels 81-200 (Mechanic Lab and Challenges): snake boards that are completely filled with new rules.
 ## Patrol (94) and Growing Board (95) keep free cells on purpose, so they are skipped.
 func test_mechanic_lab_levels_are_full_boards() -> void:
-	for level_id: int in range(81, 111):
+	for level_id: int in range(81, 201):
 		if level_id == 94 or level_id == 95:
 			continue
 		var level: LevelData = LevelLoader.load_level(level_id)

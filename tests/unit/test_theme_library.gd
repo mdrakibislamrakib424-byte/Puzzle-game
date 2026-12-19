@@ -17,6 +17,7 @@ func test_all_themes_are_complete() -> void:
 			assert_true(data.has(key), "theme %s misses %s" % [id, key])
 		var lines: Array = data["lines"]
 		assert_false(lines.is_empty(), "theme %s needs line colours" % id)
+		assert_true(lines.size() >= 8, "theme %s needs 8 different line colours" % id)
 		var width: float = data["line_width"]
 		assert_true(width > 0.05 and width < 0.4, "theme %s line width" % id)
 

@@ -26,6 +26,10 @@ const PICK_RADIUS: float = 0.70
 const STYLE_CACHE_LIMIT: int = 400
 
 var _session: PuzzleSession
+const REF_CELL_SIZE: float = 64.0
+const TINT_COUNT: int = 8
+
+var _tints: Dictionary = {}  # arrow id -> colour index; touching arrows get different colours
 var _cell_size: float = 0.0
 var _origin: Vector2 = Vector2.ZERO
 var _style_cache: Dictionary = {}
@@ -62,8 +66,10 @@ func _on_theme_changed() -> void:
 	queue_redraw()
 
 
+## Every board uses the same line thickness as the biggest board (15 x 20),
+## so small boards never get fat lines and big boards never get thin ones.
 func _line_width() -> float:
-	return _cell_size * float(ThemeManager.current["line_width"])
+	return minf(_cell_size, REF_CELL_SIZE) * float(ThemeManager.current["line_width"])
 
 
 func _ink(alpha: float) -> Color:
@@ -111,7 +117,34 @@ func bind_session(session: PuzzleSession) -> void:
 	_pressed_id = -1
 	for arrow: Arrow in _session.model.get_arrows():
 		_last_head[arrow.id] = arrow.cells[0]
+	_tints.clear()
+	_assign_tints()
 	queue_redraw()
+
+
+## Gives every arrow a colour that differs from the arrows touching it.
+func _assign_tints() -> void:
+	var cell_owner: Dictionary = {}
+	var arrows: Array[Arrow] = _session.model.get_arrows()
+	for arrow: Arrow in arrows:
+		for cell: Vector2i in arrow.cells:
+			cell_owner[cell] = arrow.id
+	for arrow: Arrow in arrows:
+		if _tints.has(arrow.id):
+			continue
+		var used: Dictionary = {}
+		for cell: Vector2i in arrow.cells:
+			for step: Vector2i in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]:
+				var other: int = int(cell_owner.get(cell + step, -1))
+				if other != arrow.id and _tints.has(other):
+					used[int(_tints[other])] = true
+		var pick: int = posmod(arrow.id * 3, TINT_COUNT)
+		for offset: int in TINT_COUNT:
+			var candidate: int = posmod(pick + offset, TINT_COUNT)
+			if not used.has(candidate):
+				pick = candidate
+				break
+		_tints[arrow.id] = pick
 
 
 ## Highlights the arrow at cell (used by the "confirm tap" setting).
@@ -317,6 +350,7 @@ func _on_arrow_restored(cell: Vector2i, _direction: int) -> void:
 
 
 func _on_arrows_added(cells: Array[Vector2i]) -> void:
+	_assign_tints()
 	for cell: Vector2i in cells:
 		var arrow: Arrow = _session.model.get_arrow_at(cell)
 		if arrow != null:
@@ -726,10 +760,10 @@ func _arrow_color(arrow: Arrow) -> Color:
 	if arrow.kind == Arrow.Kind.SPECIAL:
 		return Palette.SPECIAL
 	var colors: Array = ThemeManager.current["lines"]
-	if bool(ThemeManager.current["mono"]) and arrow.color < 0:
-		return colors[0]
 	if arrow.color >= 0:
 		return colors[arrow.color % colors.size()]
+	if _tints.has(arrow.id):
+		return colors[int(_tints[arrow.id]) % colors.size()]
 	# Stable per arrow (not per position) so snakes keep their colour while moving.
 	return colors[posmod(arrow.id * 7 + arrow.cells.size() * 3, colors.size())]
 

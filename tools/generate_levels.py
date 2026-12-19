@@ -26,11 +26,22 @@ NEIGHBOURS = [(0, -1), (1, 0), (0, 1), (-1, 0)]
 
 
 # ------------------------------------------------------------------ levels
+def size_for(level_id):
+    """Levels 1-4 are tiny and gentle. From level 5 boards are big and grow up to 15 x 20,
+    the largest board that still keeps the lines nicely thick on a phone."""
+    small = {1: (5, 6), 2: (5, 7), 3: (6, 6), 4: (6, 6)}
+    if level_id in small:
+        return small[level_id]
+    t = (level_id - 5) / 75.0
+    return 8 + round(7 * t), 10 + round(10 * t)
+
+
 def old_meta(level_id):
     path = level_path(level_id)
     with open(path, encoding="utf-8") as handle:
         data = json.load(handle)
-    return data["width"], data["height"], data["world"], data["difficulty"]
+    width, height = size_for(level_id)
+    return width, height, data["world"], data["difficulty"]
 
 
 def level_path(level_id):
@@ -39,18 +50,13 @@ def level_path(level_id):
 
 
 def params(level_id):
-    """Per-level settings. 'layers' is the minimum number of rounds wanted, 'span' how far above it we accept."""
-    if level_id <= 10:
-        t = (level_id - 1) / 9.0
-        return dict(mode="easy", lmin=2, lmax=4 + round(t), layers=4, span=3, free_min=3, free=0.55,
-                    depth_w=0.4, block_w=0.0, noise=2.2, tries=60)
-    if level_id <= 20:
-        t = (level_id - 11) / 9.0
-        return dict(mode="hard", lmin=3, lmax=6, layers=8 + round(t * 4), span=5, free_min=3, free=0.35,
-                    depth_w=3.0, block_w=0.3, noise=3.0, tries=150)
-    t = (level_id - 21) / 59.0
-    return dict(mode="hard", lmin=3, lmax=6, layers=12 + round(t * 16), span=8, free_min=3, free=0.25,
-                depth_w=3.0, block_w=0.3, noise=2.0, tries=800)
+    """Levels 1-4 gentle. From level 5 every level is very hard: many short twisting snakes,
+    few free snakes at the start and a long chain of 'this must leave first'."""
+    if level_id <= 4:
+        return dict(mode="easy", lmin=2, lmax=4, layers=4, span=3, free_min=3, free=0.55,
+                    depth_w=0.4, block_w=0.0, noise=2.2, tries=80, ratio=0.0)
+    return dict(mode="hard", lmin=2, lmax=5, layers=0, span=0, free_min=2, free=0.14,
+                depth_w=3.0, block_w=0.3, noise=2.0, tries=700, ratio=0.5)
 
 
 # ------------------------------------------------------------------ tiling
@@ -84,7 +90,7 @@ def make_tiling(width, height, lmin, lmax, rng):
                 if len(path) >= 2:
                     straight = (path[-1][0] - path[-2][0], path[-1][1] - path[-2][1])
                     if (cell[0] - path[-1][0], cell[1] - path[-1][1]) != straight:
-                        value -= 0.7  # a bend looks more like a snake
+                        value -= 1.3  # twisty snakes look harder
                 return value
             options.sort(key=score)
             nxt = options[0]
@@ -236,7 +242,7 @@ def generate(level_id):
     width, height, _, _ = old_meta(level_id)
     cfg = params(level_id)
     best = None
-    for attempt in range(cfg["tries"]):
+    for attempt in range(cfg["tries"] * int(os.environ.get("TRIES_X", "1"))):
         rng = random.Random(level_id * 100003 + attempt)
         arrows = build_level(width, height, cfg, rng)
         if arrows is None or len(arrows) < 8:
@@ -245,9 +251,13 @@ def generate(level_id):
         if not ok:
             continue
         ratio = free / len(arrows)
-        in_band = cfg["layers"] <= layers <= cfg["layers"] + cfg["span"]
+        want = cfg["layers"] if cfg["ratio"] == 0.0 else int(len(arrows) * cfg["ratio"])
+        span = cfg["span"] if cfg["ratio"] == 0.0 else 10 ** 6
+        in_band = want <= layers <= want + span
         good = in_band and ratio <= cfg["free"] and free >= cfg["free_min"]
-        quality = -abs(layers - (cfg["layers"] + cfg["span"] // 2)) * 10 - max(0.0, ratio - cfg["free"]) * 100
+        quality = min(layers, want) * 10 - max(0.0, ratio - cfg["free"]) * 100
+        if cfg["ratio"] != 0.0:
+            quality += layers  # prefer longer chains
         if free < cfg["free_min"]:
             quality -= 50
         if best is None or quality > best[0]:
@@ -280,7 +290,10 @@ def write_level(level_id, arrows):
 
 def main():
     report = []
+    only = [int(a) for a in sys.argv[1:]]
     for level_id in range(1, 81):
+        if only and level_id not in only:
+            continue
         arrows, layers, free = generate(level_id)
         write_level(level_id, arrows)
         report.append((level_id, len(arrows), layers, free))

@@ -2,6 +2,18 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com) | Versioning: [SemVer](https://semver.org)
 
+## [0.5.0] - 200 levels, colourful arrows
+### Added
+- 90 new levels (111-200): full boards that mix 3-7 rules (rotating, locked, hidden, frozen, bombs, gems, colours, two floors, odd shapes ...)
+- Every arrow gets its own colour; touching arrows never share a colour
+- Every theme has 8 different line colours (Paper and Graphite are no longer one-colour)
+### Changed
+- Levels 5-80 regenerated: bigger boards (up to 15 x 20), many short twisting snakes, very long chains, few free snakes at the start
+- Levels 1-4 stay gentle
+- Lab levels 81-110 regenerated denser with the same rules
+- All boards use the same line thickness (never thinner than the 15 x 20 board)
+- Tests: tier check is now "rounds >= 40% of the snakes" for levels 5-80, full boards for 81-200, 8 colours per theme
+
 ## [0.4.0] - Start page, full-board levels
 ### Added
 - Start page shown first: choose how to play (Normal / Practice / No Mistake), pick board colours, then pick a level

@@ -29,39 +29,70 @@ NEIGH = [(0, -1), (1, 0), (0, 1), (-1, 0)]
 # diag rot dbl crv exp gem (single-cell arrows), lock hid frz (flags),
 # colors (ordered bands), floor (top-layer snakes), holes walls (odd shapes)
 LEVELS = {
-    81: ("Long Road", 9, 12, dict(lmin=4, lmax=10, depth=14)),
-    82: ("Diagonal Intro", 9, 12, dict(lmin=3, lmax=7, depth=20, diag=7)),
-    83: ("Spin Up", 9, 13, dict(lmin=3, lmax=7, depth=21, rot=7)),
-    84: ("Both Ways", 10, 13, dict(lmin=3, lmax=7, depth=22, dbl=7)),
-    85: ("Bend It", 10, 14, dict(lmin=3, lmax=7, depth=22, crv=7)),
-    86: ("Padlock", 10, 14, dict(lmin=3, lmax=7, depth=23, lock=7)),
-    87: ("Mystery", 10, 15, dict(lmin=3, lmax=7, depth=23, hid=9)),
-    88: ("Frozen Over", 11, 14, dict(lmin=3, lmax=7, depth=24, frz=7)),
-    89: ("Boom", 11, 15, dict(lmin=3, lmax=7, depth=24, exp=6)),
-    90: ("Gem Hunt", 11, 16, dict(lmin=3, lmax=7, depth=25, gem=6, exp=2)),
-    91: ("Rainbow Order", 11, 16, dict(lmin=3, lmax=7, depth=25, colors=5)),
-    92: ("Two Floors", 12, 15, dict(lmin=3, lmax=7, depth=25, floor=6)),
-    93: ("Odd Shape", 12, 16, dict(lmin=3, lmax=7, depth=24, holes=14, walls=6)),
+    81: ("Long Road", 9, 12, dict(lmin=2, lmax=6, depth=16)),
+    82: ("Diagonal Intro", 9, 12, dict(lmin=2, lmax=5, depth=20, diag=7)),
+    83: ("Spin Up", 9, 13, dict(lmin=2, lmax=5, depth=21, rot=7)),
+    84: ("Both Ways", 10, 13, dict(lmin=2, lmax=5, depth=22, dbl=7)),
+    85: ("Bend It", 10, 14, dict(lmin=2, lmax=5, depth=22, crv=7)),
+    86: ("Padlock", 10, 14, dict(lmin=2, lmax=5, depth=23, lock=7)),
+    87: ("Mystery", 10, 15, dict(lmin=2, lmax=5, depth=23, hid=9)),
+    88: ("Frozen Over", 11, 14, dict(lmin=2, lmax=5, depth=24, frz=7)),
+    89: ("Boom", 11, 15, dict(lmin=2, lmax=5, depth=24, exp=6)),
+    90: ("Gem Hunt", 11, 16, dict(lmin=2, lmax=5, depth=25, gem=6, exp=2)),
+    91: ("Rainbow Order", 11, 16, dict(lmin=2, lmax=5, depth=25, colors=5)),
+    92: ("Two Floors", 12, 15, dict(lmin=2, lmax=5, depth=25, floor=6)),
+    93: ("Odd Shape", 12, 16, dict(lmin=2, lmax=5, depth=24, holes=14, walls=6)),
     94: ("Patrol", 0, 0, dict(kind="moving")),
     95: ("Growing Board", 0, 0, dict(kind="expansion")),
-    96: ("Spin and Lock", 12, 17, dict(lmin=3, lmax=7, depth=27, rot=6, lock=6)),
-    97: ("Hidden Frost", 12, 17, dict(lmin=3, lmax=7, depth=27, hid=8, frz=6)),
-    98: ("Twist and Turn", 13, 16, dict(lmin=3, lmax=7, depth=27, crv=6, dbl=4)),
-    99: ("Chain Reaction", 13, 17, dict(lmin=3, lmax=7, depth=28, exp=10, gem=3)),
-    100: ("Century", 13, 18, dict(lmin=3, lmax=7, depth=28, rot=3, dbl=3, crv=3, exp=3, lock=3, hid=3, frz=3)),
-    101: ("Rainbow Spin", 13, 18, dict(lmin=3, lmax=7, depth=28, colors=6, rot=5)),
-    102: ("Odd Frost", 13, 19, dict(lmin=3, lmax=7, depth=28, holes=16, walls=6, frz=6, crv=3)),
-    103: ("Two Floors II", 14, 17, dict(lmin=3, lmax=7, depth=29, floor=8, hid=6)),
-    104: ("Locksmith", 14, 18, dict(lmin=3, lmax=7, depth=30, lock=10, hid=4)),
-    105: ("Gem Rush", 14, 19, dict(lmin=3, lmax=7, depth=30, gem=8, exp=5)),
-    106: ("Dizzy", 14, 19, dict(lmin=3, lmax=7, depth=30, rot=8, dbl=4, crv=4)),
-    107: ("Deep Freeze", 14, 20, dict(lmin=3, lmax=7, depth=31, frz=12, lock=4)),
-    108: ("Mixed Bag", 15, 19, dict(lmin=3, lmax=7, depth=31, rot=4, dbl=3, crv=3, exp=3, gem=2, lock=4, hid=4, frz=4)),
-    109: ("Master Test", 15, 20, dict(lmin=3, lmax=7, depth=32, rot=4, dbl=3, crv=4, exp=3, gem=2, lock=5, hid=5, frz=5,
+    96: ("Spin and Lock", 12, 17, dict(lmin=2, lmax=5, depth=27, rot=6, lock=6)),
+    97: ("Hidden Frost", 12, 17, dict(lmin=2, lmax=5, depth=27, hid=8, frz=6)),
+    98: ("Twist and Turn", 13, 16, dict(lmin=2, lmax=5, depth=27, crv=6, dbl=4)),
+    99: ("Chain Reaction", 13, 17, dict(lmin=2, lmax=5, depth=28, exp=10, gem=3)),
+    100: ("Century", 13, 18, dict(lmin=2, lmax=5, depth=28, rot=3, dbl=3, crv=3, exp=3, lock=3, hid=3, frz=3)),
+    101: ("Rainbow Spin", 13, 18, dict(lmin=2, lmax=5, depth=28, colors=6, rot=5)),
+    102: ("Odd Frost", 13, 19, dict(lmin=2, lmax=5, depth=28, holes=16, walls=6, frz=6, crv=3)),
+    103: ("Two Floors II", 14, 17, dict(lmin=2, lmax=5, depth=29, floor=8, hid=6)),
+    104: ("Locksmith", 14, 18, dict(lmin=2, lmax=5, depth=30, lock=10, hid=4)),
+    105: ("Gem Rush", 14, 19, dict(lmin=2, lmax=5, depth=30, gem=8, exp=5)),
+    106: ("Dizzy", 14, 19, dict(lmin=2, lmax=5, depth=30, rot=8, dbl=4, crv=4)),
+    107: ("Deep Freeze", 14, 20, dict(lmin=2, lmax=5, depth=31, frz=12, lock=4)),
+    108: ("Mixed Bag", 15, 19, dict(lmin=2, lmax=5, depth=31, rot=4, dbl=3, crv=3, exp=3, gem=2, lock=4, hid=4, frz=4)),
+    109: ("Master Test", 15, 20, dict(lmin=2, lmax=5, depth=32, rot=4, dbl=3, crv=4, exp=3, gem=2, lock=5, hid=5, frz=5,
                                      holes=10, walls=4)),
-    110: ("Grand Finale", 15, 20, dict(lmin=3, lmax=7, depth=33, rot=4, dbl=3, crv=4, exp=3, gem=3, lock=4, hid=4,
+    110: ("Grand Finale", 15, 20, dict(lmin=2, lmax=5, depth=33, rot=4, dbl=3, crv=4, exp=3, gem=3, lock=4, hid=4,
                                       frz=4, floor=5, holes=8, walls=3, diag=3)),
 }
+
+
+POOL = ["diag", "rot", "dbl", "crv", "exp", "gem", "lock", "hid", "frz", "colors", "floor", "shape"]
+NAMES = ["Knot", "Maze", "Twist", "Weave", "Tangle", "Puzzle", "Riddle", "Labyrinth", "Gauntlet", "Trial"]
+
+
+def extra_level(level_id):
+    """Levels 111-200: full boards at 11x15 .. 15x20 mixing 3-7 mechanics, growing in count."""
+    r = random.Random(level_id * 31337)
+    t = (level_id - 111) / 89.0
+    width = 11 + round(4 * t)
+    height = 15 + round(5 * t)
+    amount = 3 + int(3 * t) + (1 if r.random() < 0.5 else 0)
+    chosen = r.sample(POOL, amount)
+    feat = dict(lmin=2, lmax=5, depth=22 + round(14 * t))
+    for key in chosen:
+        if key == "colors":
+            feat["colors"] = r.randint(4, 7)
+        elif key == "floor":
+            feat["floor"] = r.randint(4, 8)
+        elif key == "shape":
+            feat["holes"] = r.randint(8, 18)
+            feat["walls"] = r.randint(2, 6)
+        else:
+            feat[key] = r.randint(3, 5 + int(6 * t))
+    name = "%s %d" % (NAMES[(level_id - 111) % len(NAMES)], level_id - 110)
+    return name, width, height, feat
+
+
+for _id in range(111, 201):
+    LEVELS[_id] = extra_level(_id)
 
 
 def level_path(level_id):
@@ -100,7 +131,7 @@ def tile(width, height, blocked, lmin, lmax, rng):
                 if len(path) >= 2:
                     straight = (path[-1][0] - path[-2][0], path[-1][1] - path[-2][1])
                     if (cell[0] - path[-1][0], cell[1] - path[-1][1]) != straight:
-                        value -= 0.7
+                        value -= 1.3
                 return value
             options.sort(key=score)
             owner[options[0]] = len(snakes)
@@ -340,7 +371,8 @@ def build_candidate(level_id, name, width, height, feat, rng):
     if feat.get("colors", 0):
         top = max(depth.values())
         level["ordered_colors"] = True
-        for index, spec in enumerate(specs):
+        for index in range(len(units)):
+            spec = specs[index]
             spec["color"] = min((depth[index] - 1) * feat["colors"] // top, feat["colors"] - 1)
         if not solved():
             return None
@@ -544,6 +576,7 @@ def write_level(level):
     arrows = ",\n".join("    " + fmt_arrow(a) for a in level["arrows"])
     lines.append('  "arrows": [\n%s\n  ]' % arrows)
     text = "{\n" + ",\n".join(lines) + "\n}\n"
+    os.makedirs(os.path.dirname(level_path(level["id"])), exist_ok=True)
     with open(level_path(level["id"]), "w", encoding="utf-8") as handle:
         handle.write(text)
 
@@ -563,7 +596,13 @@ def generate(level_id):
 
 
 def main():
-    only = [int(a) for a in sys.argv[1:]]
+    only = []
+    for arg in sys.argv[1:]:
+        if "-" in arg:
+            low, high = arg.split("-")
+            only += list(range(int(low), int(high) + 1))
+        else:
+            only.append(int(arg))
     for level_id in sorted(LEVELS):
         if only and level_id not in only:
             continue
