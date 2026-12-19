@@ -2,6 +2,19 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com) | Versioning: [SemVer](https://semver.org)
 
+## [0.6.1] - Slimmer lines
+### Changed
+- Line thickness 30% -> 20% of a cell, slightly smaller arrow heads (one number per theme: `line_width` in `theme_library.gd`)
+
+## [0.6.0] - Thick maze look, long snakes
+### Changed
+- Lines are now thick (about a third of a cell) so the board looks like a tight maze; smaller arrow heads
+- Levels 5-200 rebuilt with a new generator: long winding snakes (up to 38 cells), long chains, very few free snakes at the start
+- The generator builds boards from the outside in, so every level is solvable by construction (and checked again with the Python rules copy)
+- `tools/generate_levels.py` now only makes the gentle levels 1-4; `tools/generate_lab_levels.py 5-200` makes the rest
+### Fixed
+- Board lines no longer look thin on big boards
+
 ## [0.5.0] - 200 levels, colourful arrows
 ### Added
 - 90 new levels (111-200): full boards that mix 3-7 rules (rotating, locked, hidden, frozen, bombs, gems, colours, two floors, odd shapes ...)

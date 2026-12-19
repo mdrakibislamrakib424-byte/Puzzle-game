@@ -18,6 +18,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import model as M  # noqa: E402
+import generate_levels as GL  # noqa: E402  (board sizes)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ORTHO = [0, 2, 4, 6]
@@ -95,13 +96,32 @@ for _id in range(111, 201):
     LEVELS[_id] = extra_level(_id)
 
 
+def long_snake_limit(level_id):
+    """Longest allowed snake: 10 cells early on, up to 38 in the last levels."""
+    return 10 + round(28 * min(1.0, max(0.0, (level_id - 5) / 195.0)))
+
+
+for _id in range(5, 81):
+    _w, _h = GL.size_for(_id)
+    LEVELS[_id] = ("Maze %d" % _id, _w, _h, dict(ratio=0.5))
+for _id, _entry in LEVELS.items():
+    _feat = _entry[3]
+    if _feat.get("kind"):
+        continue
+    _feat["lmin"] = 2
+    _feat["lmid"] = 5
+    _feat["lmax"] = 40 if _id == 81 else long_snake_limit(_id)
+    _feat["plong"] = 0.85 if _id == 81 else 0.7
+    _feat["ratio"] = 0.5
+
+
 def level_path(level_id):
     world = (level_id - 1) // 50 + 1
     return os.path.join(ROOT, "data", "levels", "world_%02d" % world, "level_%03d.json" % level_id)
 
 
 # ------------------------------------------------------------------ tiling
-def tile(width, height, blocked, lmin, lmax, rng):
+def tile(width, height, blocked, lmin, lmax, rng, lmid=None, plong=0.0, bend=1.3):
     owner = {}
     snakes = []
     cells = [(x, y) for x in range(width) for y in range(height) if (x, y) not in blocked]
@@ -118,7 +138,10 @@ def tile(width, height, blocked, lmin, lmax, rng):
     for seed in cells:
         if seed in owner:
             continue
-        target = rng.randint(lmin, lmax)
+        if lmid and rng.random() < plong:
+            target = rng.randint(lmid + 1, lmax)
+        else:
+            target = rng.randint(lmin, lmid or lmax)
         path = [seed]
         owner[seed] = len(snakes)
         while len(path) < target:
@@ -131,7 +154,7 @@ def tile(width, height, blocked, lmin, lmax, rng):
                 if len(path) >= 2:
                     straight = (path[-1][0] - path[-2][0], path[-1][1] - path[-2][1])
                     if (cell[0] - path[-1][0], cell[1] - path[-1][1]) != straight:
-                        value -= 1.3
+                        value -= bend
                 return value
             options.sort(key=score)
             owner[options[0]] = len(snakes)
@@ -233,6 +256,121 @@ def order_units(width, height, units, walls, cfg, rng):
     return chosen, depth, owner
 
 
+
+# ----------------------------------------------------- outside-in construction
+def construct(width, height, holes, walls, reserved, feat, rng):
+    """Builds a full board snake by snake in REMOVAL order, from the outside in.
+
+    A snake may be placed when every cell in front of its head (up to the edge) is
+    already filled, so it can only be blocked by snakes that leave before it.
+    That makes long snakes, long chains and a guaranteed solution possible together.
+    Returns (units, kind_of, chosen, depth, owner) or None.
+    """
+    filled = set(holes)  # void cells never block
+    todo = {(x, y) for x in range(width) for y in range(height)} - set(holes) - set(walls)
+    cell_unit = {}
+    units, kind_of, depth_of = [], [], []
+    plong = feat.get("plong", 0.0)
+    lmin, lmid, lmax = feat["lmin"], feat.get("lmid") or feat["lmax"], feat["lmax"]
+    dw = feat.get("depth_w", 3.0)
+    noise = feat.get("noise", 2.0)
+    straight_bonus = feat.get("straight", 0.9)
+
+    def ray_state(cell, direction):
+        """(ok, blocker unit set) for a head at cell looking along direction."""
+        blockers = set()
+        dx, dy = M.VECTORS[direction]
+        x, y = cell[0] + dx, cell[1] + dy
+        while 0 <= x < width and 0 <= y < height:
+            c = (x, y)
+            if c in walls:
+                return False, None
+            if c not in filled:
+                return False, None
+            if c in cell_unit:
+                blockers.add(cell_unit[c])
+            x += dx
+            y += dy
+        return True, blockers
+
+    def free_nb(cell, taken):
+        count = 0
+        for dx, dy in NEIGH:
+            n = (cell[0] + dx, cell[1] + dy)
+            if n in todo and n not in taken and n not in reserved:
+                count += 1
+        return count
+
+    while todo:
+        best = None
+        for cell in todo:
+            single_only = cell in reserved
+            dirs = [reserved[cell][1]] if False else None
+            if single_only:
+                dirs = DIAG if reserved[cell] == "diag" else ORTHO
+            else:
+                dirs = ORTHO
+            for direction in dirs:
+                ok, blockers = ray_state(cell, direction)
+                if not ok:
+                    continue
+                d = 1 + max((depth_of[b] for b in blockers), default=0)
+                neck = (cell[0] - M.VECTORS[direction][0], cell[1] - M.VECTORS[direction][1])
+                has_neck = (not single_only and neck in todo and neck not in reserved)
+                score = d * dw + len(blockers) * 0.3 + rng.random() * noise
+                if has_neck:
+                    score += 4.0
+                elif not single_only:
+                    score -= 10.0
+                if best is None or score > best[0]:
+                    best = (score, cell, direction, has_neck, d, single_only)
+        if best is None:
+            return None
+        _, head, direction, has_neck, d, single_only = best
+        path = [head]
+        if has_neck:
+            if rng.random() < plong and lmid < lmax:
+                target = rng.randint(lmid + 1, lmax)
+            else:
+                target = rng.randint(lmin, lmid)
+            taken = {head}
+            neck = (head[0] - M.VECTORS[direction][0], head[1] - M.VECTORS[direction][1])
+            path.append(neck)
+            taken.add(neck)
+            while len(path) < target:
+                last = path[-1]
+                options = []
+                for dx, dy in NEIGH:
+                    n = (last[0] + dx, last[1] + dy)
+                    if n in todo and n not in taken and n not in reserved:
+                        options.append(n)
+                if not options:
+                    break
+                prev = path[-2]
+                heading = (last[0] - prev[0], last[1] - prev[1])
+
+                def walk_score(n):
+                    value = free_nb(n, taken) + rng.random() * 1.2
+                    if (n[0] - last[0], n[1] - last[1]) == heading:
+                        value -= straight_bonus
+                    return value
+                options.sort(key=walk_score)
+                path.append(options[0])
+                taken.add(options[0])
+        index = len(units)
+        units.append({"path": path, "dirs": ORTHO})
+        kind_of.append(reserved.get(head, "normal") if single_only else "normal")
+        depth_of.append(d)
+        for c in path:
+            cell_unit[c] = index
+            filled.add(c)
+            todo.discard(c)
+        units[index]["dir"] = direction
+    chosen = {i: (False, units[i]["dir"]) for i in range(len(units))}
+    depth = {i: depth_of[i] for i in range(len(units))}
+    return units, kind_of, chosen, depth, cell_unit
+
+
 # ------------------------------------------------------------- level build
 def curved_free_options(width, height, head, direction, owner, walls, index, depth):
     """Bend/turn pairs whose bent route is only blocked by units that leave earlier."""
@@ -293,41 +431,17 @@ def build_candidate(level_id, name, width, height, feat, rng):
         kinds += [kind] * feat.get(key, 0)
     pool = list(playable)
     rng.shuffle(pool)
-    single_cells = pool[:len(kinds)]
-    reserved = set(single_cells)
-    snakes = tile(width, height, blocked | reserved, feat["lmin"], feat["lmax"], rng)
+    reserved = {cell: kind for cell, kind in zip(pool, kinds)}
 
-    units = []
-    kind_of = []
-    for path in snakes:
-        units.append({"path": path, "dirs": ORTHO})
-        kind_of.append("normal")
-    for cell, kind in zip(single_cells, kinds):
-        units.append({"path": [cell], "dirs": DIAG if kind == "diag" else ORTHO})
-        kind_of.append(kind)
+    built = construct(width, height, holes, walls, reserved, feat, rng)
+    if built is None:
+        return None
+    units, kind_of, chosen, depth, owner = built
     if len(units) < 8:
         return None
-
-    result = None
-    for _repair in range(14):
-        result = order_units(width, height, units, walls, feat, rng)
-        if result is None or result[0] != "stuck":
-            break
-        # Deadlock: cut the longest stuck snake in two and try again.
-        stuck = [i for i in result[1] if kind_of[i] == "normal" and len(units[i]["path"]) > 1]
-        if not stuck:
-            return None
-        victim = max(stuck, key=lambda i: len(units[i]["path"]))
-        path = units[victim]["path"]
-        cut = len(path) // 2
-        units[victim] = {"path": path[:cut], "dirs": ORTHO}
-        units.append({"path": path[cut:], "dirs": ORTHO})
-        kind_of.append("normal")
-        result = None
-    if result is None or result[0] == "stuck":
+    if max(depth.values()) < min(feat.get("depth", 10 ** 6), int(len(units) * feat.get("ratio", 0.5))):
         return None
-    chosen, depth, owner = result
-    if max(depth.values()) < min(feat["depth"], int(len(units) * 0.62)):
+    if sum(1 for d in depth.values() if d == 1) < feat.get("free_min", 2):
         return None
 
     specs = []
@@ -591,6 +705,9 @@ def generate(level_id):
         rng = random.Random(level_id * 15485863 + attempt)
         level = build_candidate(level_id, name, width, height, feat, rng)
         if level is not None:
+            if level_id <= 80 and os.path.exists(level_path(level_id)):
+                with open(level_path(level_id), encoding="utf-8") as handle:
+                    level["difficulty"] = json.load(handle)["difficulty"]
             return level
     raise RuntimeError("no level for %d" % level_id)
 

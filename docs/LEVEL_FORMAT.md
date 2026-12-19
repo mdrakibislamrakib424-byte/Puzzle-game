@@ -116,7 +116,7 @@ Level ১–৫০ হলো Maze Level: অনেক লম্বা, বাঁ
 |---|---|
 | 1 – 80 | Maze: প্রতিটি Board আগেরটার চেয়ে একটু বড় (৫×৬ থেকে ১৫×২০ পর্যন্ত)। ১–১০ সহজ, ১১ থেকে স্পষ্ট কঠিন |
 | 81 – 110 | Mechanic Lab: সাপ দিয়ে ভরা কঠিন Board, প্রতিটিতে একটা নতুন Mechanic (94 ও 95 ছাড়া সব Board পুরো ভরা); `python3 tools/generate_lab_levels.py 81-110` |
-| 111 – 200 | Challenge: ৩–৭টি Mechanic মেশানো, সব Board পুরো ভরা (Level ১১১–২০০ একই Script, কিছুটা সময় লাগে) |
+| 111 – 200 | Challenge: ৩–৭টি Mechanic মেশানো, সব Board পুরো ভরা (Level ৫–২০০ সব `python3 tools/generate_lab_levels.py ৫-২০০` দিয়ে তৈরি, লম্বা প্যাঁচানো সাপ) |
 
 Maze Level তৈরির নিয়ম: Level ১–৮০-এর প্রতিটি Board সাপ দিয়ে সম্পূর্ণ ভরা (কোনো ঘর ফাঁকা নেই)। প্রতিটি Level Solver দিয়ে যাচাই হয়।
 - Level ১–১০: সহজ, কমপক্ষে ৪ ধাপের নির্ভরতা (`count_layers`)

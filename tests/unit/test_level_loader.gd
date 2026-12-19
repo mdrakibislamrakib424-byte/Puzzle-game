@@ -71,7 +71,7 @@ func test_mechanic_lab_levels_are_full_boards() -> void:
 		assert_eq(model.load_level(level), OK, "level %d geometry" % level_id)
 		var playable: int = level.width * level.height - level.holes.size() - level.walls.size()
 		assert_eq(model.get_occupied_cells().size(), playable, "lab level %d must be completely filled" % level_id)
-		assert_true(model.arrow_count() >= 20, "lab level %d needs many snakes" % level_id)
+		assert_true(model.arrow_count() >= 12, "lab level %d needs many snakes" % level_id)
 
 
 func test_boards_grow_from_level_to_level() -> void:

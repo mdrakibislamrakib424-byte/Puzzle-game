@@ -26,7 +26,6 @@ const PICK_RADIUS: float = 0.70
 const STYLE_CACHE_LIMIT: int = 400
 
 var _session: PuzzleSession
-const REF_CELL_SIZE: float = 64.0
 const TINT_COUNT: int = 8
 
 var _tints: Dictionary = {}  # arrow id -> colour index; touching arrows get different colours
@@ -66,10 +65,8 @@ func _on_theme_changed() -> void:
 	queue_redraw()
 
 
-## Every board uses the same line thickness as the biggest board (15 x 20),
-## so small boards never get fat lines and big boards never get thin ones.
 func _line_width() -> float:
-	return minf(_cell_size, REF_CELL_SIZE) * float(ThemeManager.current["line_width"])
+	return _cell_size * float(ThemeManager.current["line_width"])
 
 
 func _ink(alpha: float) -> Color:
@@ -632,8 +629,8 @@ func _draw_snake(points: PackedVector2Array, head_dir: Vector2, color: Color, wi
 func _draw_flat_head(base: Vector2, direction: Vector2, color: Color, width: float, alpha: float) -> void:
 	var side: Vector2 = Vector2(-direction.y, direction.x)
 	draw_colored_polygon(PackedVector2Array([
-		base + direction * width * 2.7, base + side * width * 1.75 - direction * width * 0.3,
-		base - side * width * 1.75 - direction * width * 0.3,
+		base + direction * width * 2.3, base + side * width * 1.45 - direction * width * 0.3,
+		base - side * width * 1.45 - direction * width * 0.3,
 	]), _with_alpha(color, alpha))
 
 

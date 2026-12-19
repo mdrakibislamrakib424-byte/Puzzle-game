@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Generates maze levels 1-80 (data/levels/world_XX/level_NNN.json).
+"""Generates the gentle starter levels 1-4 (levels 5-200 come from generate_lab_levels.py)
+
+Originally: maze levels 1-80 (data/levels/world_XX/level_NNN.json).
 
 Every board is completely filled with snake arrows. A level is solvable by
 construction: snakes get a removal order and each head direction is chosen so
@@ -291,7 +293,7 @@ def write_level(level_id, arrows):
 def main():
     report = []
     only = [int(a) for a in sys.argv[1:]]
-    for level_id in range(1, 81):
+    for level_id in range(1, 5):
         if only and level_id not in only:
             continue
         arrows, layers, free = generate(level_id)
