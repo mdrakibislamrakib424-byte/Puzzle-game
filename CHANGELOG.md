@@ -2,6 +2,16 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com) | Versioning: [SemVer](https://semver.org)
 
+## [0.7.0] - Dense boards, thinner lines, harder levels
+### Changed
+- All 200 levels rebuilt on bigger, denser boards (level 1: 6 x 8 ... level 200: 19 x 25), so no part of the board looks empty
+- Lines are thinner (`line_width` 0.20 -> 0.16 in `theme_library.gd`)
+- Levels 81-200 have about 1.5x more of every rule and 1.3x longer dependency chains (harder)
+- Levels 1-4 are bigger (17-31 snakes) but still gentle
+- Test: maximum board size is now 19 x 25
+### Notes
+- Every board was already 100% filled with snakes; the empty look came from thin lines between neighbouring cells. More cells per screen fixes that.
+
 ## [0.6.1] - Slimmer lines
 ### Changed
 - Line thickness 30% -> 20% of a cell, slightly smaller arrow heads (one number per theme: `line_width` in `theme_library.gd`)

@@ -29,13 +29,13 @@ NEIGHBOURS = [(0, -1), (1, 0), (0, 1), (-1, 0)]
 
 # ------------------------------------------------------------------ levels
 def size_for(level_id):
-    """Levels 1-4 are tiny and gentle. From level 5 boards are big and grow up to 15 x 20,
-    the largest board that still keeps the lines nicely thick on a phone."""
-    small = {1: (5, 6), 2: (5, 7), 3: (6, 6), 4: (6, 6)}
+    """Levels 1-4 are tiny and gentle. From level 5 boards are big and grow up to 19 x 25
+    (dense boards, thin lines, no empty-looking space)."""
+    small = {1: (6, 8), 2: (7, 9), 3: (8, 10), 4: (8, 11)}
     if level_id in small:
         return small[level_id]
     t = (level_id - 5) / 75.0
-    return 8 + round(7 * t), 10 + round(10 * t)
+    return 10 + round(9 * t), 13 + round(12 * t)
 
 
 def old_meta(level_id):

@@ -45,7 +45,7 @@ func test_every_shipped_level_is_valid_and_solvable() -> void:
 		var model: GridModel = GridModel.new()
 		assert_eq(model.load_level(level), OK, "level %d geometry" % level_id)
 		assert_true(PuzzleSolver.is_solvable(model), "level %d must be solvable" % level_id)
-		assert_true(level.width <= 15 and level.height <= 20, "level %d board is too big for thick lines" % level_id)
+		assert_true(level.width <= 19 and level.height <= 25, "level %d board is too big for the screen" % level_id)
 		if level_id <= 80:
 			# Maze levels: the board is completely filled with short twisting snakes.
 			# 1-4 gentle, from 5 on very hard but always solvable.

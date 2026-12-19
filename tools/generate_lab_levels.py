@@ -96,6 +96,23 @@ for _id in range(111, 201):
     LEVELS[_id] = extra_level(_id)
 
 
+def _densify():
+    """v0.7.0: bigger, denser boards for levels 81-200 (x1.27 each way) with more of every rule."""
+    for level_id, entry in list(LEVELS.items()):
+        if level_id < 81 or entry[3].get("kind"):
+            continue
+        name, width, height, feat = entry
+        feat = dict(feat)
+        for key in ("diag", "rot", "dbl", "crv", "exp", "gem", "lock", "hid", "frz", "floor", "holes", "walls"):
+            if key in feat:
+                feat[key] = int(round(feat[key] * 1.5))
+        feat["depth"] = int(round(feat["depth"] * 1.3))
+        LEVELS[level_id] = (name, int(round(width * 1.27)), int(round(height * 1.27)), feat)
+
+
+_densify()
+
+
 def long_snake_limit(level_id):
     """Longest allowed snake: 10 cells early on, up to 38 in the last levels."""
     return 10 + round(28 * min(1.0, max(0.0, (level_id - 5) / 195.0)))
