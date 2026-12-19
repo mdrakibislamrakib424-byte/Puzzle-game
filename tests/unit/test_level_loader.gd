@@ -60,6 +60,23 @@ func test_every_shipped_level_is_valid_and_solvable() -> void:
 			assert_eq(model.get_occupied_cells().size(), level.width * level.height, "maze level %d must be completely filled" % level_id)
 
 
+## Levels 81-110 (Mechanic Lab): snake boards that are completely filled, one new rule per level.
+## Patrol (94) and Growing Board (95) keep free cells on purpose, so they are skipped.
+func test_mechanic_lab_levels_are_full_boards() -> void:
+	for level_id: int in range(81, 111):
+		if level_id == 94 or level_id == 95:
+			continue
+		var level: LevelData = LevelLoader.load_level(level_id)
+		assert_true(level != null, "level %d must load" % level_id)
+		if level == null:
+			continue
+		var model: GridModel = GridModel.new()
+		assert_eq(model.load_level(level), OK, "level %d geometry" % level_id)
+		var playable: int = level.width * level.height - level.holes.size() - level.walls.size()
+		assert_eq(model.get_occupied_cells().size(), playable, "lab level %d must be completely filled" % level_id)
+		assert_true(model.arrow_count() >= 20, "lab level %d needs many snakes" % level_id)
+
+
 func test_boards_grow_from_level_to_level() -> void:
 	var previous_area: int = 0
 	var first_area: int = 0

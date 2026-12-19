@@ -2,13 +2,18 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com) | Versioning: [SemVer](https://semver.org)
 
-## [Unreleased]
-### Changed
-- Maze levels 1-80 regenerated: every board is now completely filled with snake arrows
-- Levels 1-10 gentle, 11-20 harder, 21-80 very hard but always solvable (more snakes, longer chains)
-- Level test now checks full boards and the 3 difficulty tiers (4 / 8 / 12 / 20 rounds)
+## [0.4.0] - Start page, full-board levels
 ### Added
-- `tools/generate_levels.py` (reproducible level generator, solvable by construction)
+- Start page shown first: choose how to play (Normal / Practice / No Mistake), pick board colours, then pick a level
+- HOME button in the game to return to the start page
+- `tools/generate_levels.py` and `tools/generate_lab_levels.py` (reproducible, solvable by construction)
+- `tools/model.py`: Python copy of the game rules and solvers used to verify generated levels
+### Changed
+- Maze levels 1-80 regenerated: every board is completely filled with snake arrows
+- Levels 1-10 gentle, 11-20 harder, 21-80 very hard but always solvable (rounds: 4 / 8 / 12 / 20+)
+- Arrow head now always points the way its body is going, so a snake leaves where its arrow points
+- Mechanic Lab levels 81-110 rebuilt as hard full snake boards (one new rule per level, then mixes)
+- Level tests check full boards, difficulty tiers and the Mechanic Lab
 
 ## [0.3.0] - Maze redesign
 ### Added

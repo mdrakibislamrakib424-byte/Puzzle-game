@@ -50,7 +50,7 @@ def params(level_id):
                     depth_w=3.0, block_w=0.3, noise=3.0, tries=150)
     t = (level_id - 21) / 59.0
     return dict(mode="hard", lmin=3, lmax=6, layers=12 + round(t * 16), span=8, free_min=3, free=0.25,
-                depth_w=3.0, block_w=0.3, noise=2.0, tries=250)
+                depth_w=3.0, block_w=0.3, noise=2.0, tries=800)
 
 
 # ------------------------------------------------------------------ tiling
@@ -137,17 +137,27 @@ def build_level(width, height, cfg, rng):
         if len(path) > 1:
             ends.append((path[-1], path[-2], True))
         for head, neck, reverse in ends:
-            for direction, (dx, dy) in DIRS.items():
-                if neck is not None and (head[0] + dx, head[1] + dy) == neck:
-                    continue  # never point straight back over its own neck
+            if neck is None:
+                directions = list(DIRS.items())  # single cell: any direction
+            else:
+                # The arrow head always looks the way the body is going, so the
+                # snake leaves exactly where its arrow points.
+                step = (head[0] - neck[0], head[1] - neck[1])
+                directions = [(d, v) for d, v in DIRS.items() if v == step]
+            for direction, (dx, dy) in directions:
                 blockers = set()
+                own_in_path = False
                 x, y = head[0] + dx, head[1] + dy
                 while 0 <= x < width and 0 <= y < height:
                     other = owner[(x, y)]
                     if other != index:
                         blockers.add(other)
+                    else:
+                        own_in_path = True
                     x += dx
                     y += dy
+                if own_in_path:
+                    continue  # never fly through its own body
                 found.append((reverse, direction, frozenset(blockers)))
         options[index] = found
 

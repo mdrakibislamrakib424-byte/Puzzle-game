@@ -17,6 +17,7 @@ const ThemeCard = preload("res://scripts/ui/theme_card.gd")
 const ThemeLibrary = preload("res://scripts/ui/theme_library.gd")
 
 const MODE_NAMES: Array[String] = ["NORMAL", "PRACTICE", "NO MISTAKE"]
+const MODE_HINTS: Array[String] = ["3 lives, earn stars", "endless lives, no stars", "one life only"]
 
 var _level_id: int = 1
 var _available_levels: int = 1
@@ -47,6 +48,14 @@ var _settings_overlay: Control
 var _file_dialog: FileDialog
 var _dim_button: Button
 var _background_status: Label
+var _home_overlay: Control
+var _home_backdrop: ColorRect
+var _home_scroll: ScrollContainer
+var _home_mode_box: VBoxContainer
+var _home_grid: GridContainer
+var _home_continue: Button
+var _home_texts: Array[Label] = []
+var _home_muted: Array[Label] = []
 
 
 func _ready() -> void:
@@ -58,6 +67,7 @@ func _ready() -> void:
 	_apply_theme()
 	ThemeManager.theme_changed.connect(_on_theme_changed)
 	_start_level(_resolve_start_level())
+	_open_home()
 
 
 ## Background: the player's picture (dimmed) or the theme gradient with soft glows.
@@ -87,6 +97,12 @@ func _apply_theme() -> void:
 	_moves_label.add_theme_color_override("font_color", muted_color)
 	if _dim_button != null:
 		_dim_button.text = "DIM: %d%%" % roundi(ThemeManager.get_dim() * 100.0)
+	if _home_backdrop != null:
+		_home_backdrop.color = Palette.BG_DARK if over_picture else ThemeManager.current["bg_top"]
+		for label: Label in _home_texts:
+			label.add_theme_color_override("font_color", text_color)
+		for label: Label in _home_muted:
+			label.add_theme_color_override("font_color", muted_color)
 	queue_redraw()
 
 
@@ -158,20 +174,28 @@ func _build_ui() -> void:
 	var option_row: HBoxContainer = _make_row()
 	column.add_child(option_row)
 	_mode_button = UIFactory.make_button("", false)
-	_mode_button.custom_minimum_size = Vector2(440.0, 92.0)
+	_mode_button.custom_minimum_size = Vector2(380.0, 92.0)
 	_mode_button.add_theme_font_size_override("font_size", 34)
 	_mode_button.pressed.connect(_on_mode_pressed)
 	option_row.add_child(_mode_button)
 	var settings_button: Button = UIFactory.make_button("SETTINGS", false)
-	settings_button.custom_minimum_size = Vector2(440.0, 92.0)
+	settings_button.custom_minimum_size = Vector2(300.0, 92.0)
 	settings_button.add_theme_font_size_override("font_size", 34)
 	settings_button.pressed.connect(_open_settings)
 	option_row.add_child(settings_button)
+	var home_button: Button = UIFactory.make_button("HOME", false)
+	home_button.custom_minimum_size = Vector2(220.0, 92.0)
+	home_button.add_theme_font_size_override("font_size", 34)
+	home_button.pressed.connect(_open_home)
+	option_row.add_child(home_button)
 	_build_settings()
 	_refresh_option_buttons()
 
 	_build_overlay()
 	_build_level_select()
+	_build_home()
+	# Settings must stay reachable from the start page, so it sits on top of it.
+	move_child(_settings_overlay, get_child_count() - 1)
 
 
 func _make_row() -> HBoxContainer:
@@ -427,6 +451,145 @@ func _build_level_select() -> void:
 	_select_scroll.add_child(_select_grid)
 
 
+# --------------------------------------------------------------- start page
+
+## First page: how to play (mode), board colours, then the level list.
+func _build_home() -> void:
+	var insets: Vector2 = _safe_insets()
+	_home_overlay = Control.new()
+	add_child(_home_overlay)
+	_home_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	_home_backdrop = ColorRect.new()
+	_home_backdrop.color = Palette.BG_DARK
+	_home_overlay.add_child(_home_backdrop)
+	_home_backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	var margin: MarginContainer = MarginContainer.new()
+	_home_overlay.add_child(margin)
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	margin.add_theme_constant_override("margin_left", 48)
+	margin.add_theme_constant_override("margin_right", 48)
+	margin.add_theme_constant_override("margin_top", int(insets.x) + 36)
+	margin.add_theme_constant_override("margin_bottom", int(insets.y) + 36)
+
+	_home_scroll = ScrollContainer.new()
+	_home_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_home_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	margin.add_child(_home_scroll)
+
+	var content: VBoxContainer = VBoxContainer.new()
+	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content.add_theme_constant_override("separation", 26)
+	_home_scroll.add_child(content)
+
+	var title: Label = UIFactory.make_label(C.APP_NAME, 84, Palette.TEXT, HORIZONTAL_ALIGNMENT_CENTER)
+	content.add_child(title)
+	_home_texts.append(title)
+	var tagline: Label = UIFactory.make_label("Tap the arrows in the right order", 34, Palette.TEXT_MUTED,
+		HORIZONTAL_ALIGNMENT_CENTER)
+	content.add_child(tagline)
+	_home_muted.append(tagline)
+
+	_home_continue = UIFactory.make_button("", true)
+	_home_continue.custom_minimum_size = Vector2(0.0, 132.0)
+	_home_continue.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_home_continue.pressed.connect(_close_home)
+	content.add_child(_home_continue)
+
+	content.add_child(_make_home_heading("1.  HOW DO YOU WANT TO PLAY?"))
+	_home_mode_box = VBoxContainer.new()
+	_home_mode_box.add_theme_constant_override("separation", 14)
+	content.add_child(_home_mode_box)
+
+	content.add_child(_make_home_heading("2.  BOARD AND LINE COLOURS"))
+	var cards: GridContainer = GridContainer.new()
+	cards.columns = 3
+	cards.add_theme_constant_override("h_separation", 16)
+	cards.add_theme_constant_override("v_separation", 16)
+	content.add_child(cards)
+	for theme_id: String in ThemeLibrary.ORDER:
+		var card: ThemeCard = ThemeCard.new()
+		cards.add_child(card)
+		card.setup(theme_id)
+		card.chosen.connect(_on_theme_card_chosen)
+	var more_button: Button = UIFactory.make_button("BACKGROUND PICTURE AND MORE", false)
+	more_button.custom_minimum_size = Vector2(0.0, 100.0)
+	more_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	more_button.add_theme_font_size_override("font_size", 34)
+	more_button.pressed.connect(_open_settings)
+	content.add_child(more_button)
+
+	content.add_child(_make_home_heading("3.  SELECT LEVEL"))
+	_home_grid = GridContainer.new()
+	_home_grid.columns = 5
+	_home_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_home_grid.add_theme_constant_override("h_separation", 16)
+	_home_grid.add_theme_constant_override("v_separation", 16)
+	content.add_child(_home_grid)
+
+
+func _make_home_heading(text: String) -> Label:
+	var label: Label = UIFactory.make_label(text, 38, Palette.TEXT_MUTED)
+	_home_muted.append(label)
+	return label
+
+
+func _refresh_home_modes() -> void:
+	for child: Node in _home_mode_box.get_children():
+		_home_mode_box.remove_child(child)
+		child.queue_free()
+	for index: int in MODE_NAMES.size():
+		var button: Button = UIFactory.make_button("%s   -   %s" % [MODE_NAMES[index], MODE_HINTS[index]], index == _mode)
+		button.custom_minimum_size = Vector2(0.0, 112.0)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.add_theme_font_size_override("font_size", 36)
+		button.pressed.connect(_on_home_mode_chosen.bind(index))
+		_home_mode_box.add_child(button)
+
+
+func _refresh_home() -> void:
+	_home_continue.text = "CONTINUE   LEVEL %d" % _level_id
+	_refresh_home_modes()
+	for child: Node in _home_grid.get_children():
+		_home_grid.remove_child(child)
+		child.queue_free()
+	var unlocked: int = SaveManager.get_int(C.SECTION_PROGRESS, "unlocked_level", 1)
+	var stored: Variant = SaveManager.get_value(C.SECTION_PROGRESS, "stars", {})
+	var stars: Dictionary = stored if stored is Dictionary else {}
+	for id: int in range(1, _available_levels + 1):
+		var button: LevelButton = LevelButton.new()
+		_home_grid.add_child(button)
+		var is_locked: bool = C.LEVEL_LOCKING and id > unlocked
+		button.setup(id, int(stars.get(str(id), 0)), is_locked, id == _level_id)
+		button.selected.connect(_on_home_level_selected)
+
+
+func _open_home() -> void:
+	_refresh_home()
+	_overlay.visible = false
+	_home_overlay.visible = true
+	_home_scroll.scroll_vertical = 0
+
+
+func _close_home() -> void:
+	_home_overlay.visible = false
+	if _session != null and _session.state != PuzzleSession.State.PLAYING:
+		_overlay.visible = true
+
+
+func _on_home_mode_chosen(index: int) -> void:
+	_mode = index as PuzzleSession.Mode
+	_refresh_option_buttons()
+	_start_level(_level_id)
+	_refresh_home_modes()
+
+
+func _on_home_level_selected(level_id: int) -> void:
+	_home_overlay.visible = false
+	_start_level(level_id)
+
+
 # ------------------------------------------------------------- game flow
 
 func _resolve_start_level() -> int:
@@ -573,6 +736,8 @@ func _notification(what: int) -> void:
 			_close_settings()
 		elif _select_overlay != null and _select_overlay.visible:
 			_close_level_select()
+		elif _home_overlay != null and _home_overlay.visible and _session != null:
+			_close_home()
 
 
 func _on_state_changed(new_state: int) -> void:
