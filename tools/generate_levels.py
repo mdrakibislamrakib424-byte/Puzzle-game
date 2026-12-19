@@ -29,13 +29,14 @@ NEIGHBOURS = [(0, -1), (1, 0), (0, 1), (-1, 0)]
 
 # ------------------------------------------------------------------ levels
 def size_for(level_id):
-    """Levels 1-4 are tiny and gentle. From level 5 boards are big and grow up to 19 x 25
+    """Levels 1-4 are tiny and gentle. From level 5 boards are big and grow up to 19 x 24 (same board footprint, cells close together)
     (dense boards, thin lines, no empty-looking space)."""
-    small = {1: (6, 8), 2: (7, 9), 3: (8, 10), 4: (8, 11)}
+    small = {1: (10, 13), 2: (11, 14), 3: (12, 15), 4: (12, 16)}
     if level_id in small:
         return small[level_id]
     t = (level_id - 5) / 75.0
-    return 10 + round(9 * t), 13 + round(12 * t)
+    width = 14 + round(5 * t)
+    return width, round(width * 1.27)
 
 
 def old_meta(level_id):
@@ -55,8 +56,9 @@ def params(level_id):
     """Levels 1-4 gentle. From level 5 every level is very hard: many short twisting snakes,
     few free snakes at the start and a long chain of 'this must leave first'."""
     if level_id <= 4:
-        return dict(mode="easy", lmin=2, lmax=4, layers=4, span=3, free_min=3, free=0.55,
-                    depth_w=0.4, block_w=0.0, noise=2.2, tries=80, ratio=0.0)
+        # v0.7.1: even the first levels are real puzzles (still with a few free snakes to start).
+        return dict(mode="hard", lmin=2, lmax=5, layers=0, span=0, free_min=3, free=0.2,
+                    depth_w=2.5, block_w=0.3, noise=2.0, tries=700, ratio=0.45)
     return dict(mode="hard", lmin=2, lmax=5, layers=0, span=0, free_min=2, free=0.14,
                 depth_w=3.0, block_w=0.3, noise=2.0, tries=700, ratio=0.5)
 

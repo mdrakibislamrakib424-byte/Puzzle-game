@@ -403,7 +403,11 @@ func _shape_points(arrow: Arrow) -> PackedVector2Array:
 		if arrow.kind == Arrow.Kind.DOUBLE:
 			points = PackedVector2Array([middle - forward * _cell_size * 0.26, middle + forward * _cell_size * 0.26])
 		else:
-			points = PackedVector2Array([middle - forward * _cell_size * 0.30, middle + forward * _cell_size * 0.02])
+			points = PackedVector2Array([middle - forward * _cell_size * 0.42, middle + forward * _cell_size * 0.04])
+	# Tails reach a little past the cell centre so neighbouring snakes leave no empty-looking gaps.
+	if points.size() >= 2:
+		var tail_dir: Vector2 = (points[0] - points[1]).normalized()
+		points.insert(0, points[0] + tail_dir * _cell_size * 0.3)
 	if arrow.kind == Arrow.Kind.CURVED:
 		var route: Array = _session.model.get_paths(arrow)[0]
 		var shown: int = mini(arrow.bend + 1, route.size())

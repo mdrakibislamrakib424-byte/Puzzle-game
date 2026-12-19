@@ -97,17 +97,18 @@ for _id in range(111, 201):
 
 
 def _densify():
-    """v0.7.0: bigger, denser boards for levels 81-200 (x1.27 each way) with more of every rule."""
+    """v0.7.1: levels 81-200 use 19-21 columns (same board footprint, cells close together), more of every rule."""
     for level_id, entry in list(LEVELS.items()):
         if level_id < 81 or entry[3].get("kind"):
             continue
-        name, width, height, feat = entry
+        name, _width, _height, feat = entry
         feat = dict(feat)
         for key in ("diag", "rot", "dbl", "crv", "exp", "gem", "lock", "hid", "frz", "floor", "holes", "walls"):
             if key in feat:
-                feat[key] = int(round(feat[key] * 1.5))
-        feat["depth"] = int(round(feat["depth"] * 1.3))
-        LEVELS[level_id] = (name, int(round(width * 1.27)), int(round(height * 1.27)), feat)
+                feat[key] = int(round(feat[key] * 2.0))
+        feat["depth"] = int(round(feat["depth"] * 1.5))
+        new_width = 19 + int(round(2 * (level_id - 81) / 119.0))
+        LEVELS[level_id] = (name, new_width, int(round(new_width * 1.27)), feat)
 
 
 _densify()
@@ -129,7 +130,13 @@ for _id, _entry in LEVELS.items():
     _feat["lmid"] = 5
     _feat["lmax"] = 40 if _id == 81 else long_snake_limit(_id)
     _feat["plong"] = 0.85 if _id == 81 else 0.7
-    _feat["ratio"] = 0.5
+    # v0.7.1 hardening: long chains, very few free snakes, more bends and turns.
+    _feat["ratio"] = 0.7
+    _feat["depth_w"] = 6.0
+    _feat["noise"] = 1.0
+    _feat["straight"] = -0.5
+    _feat["free_max"] = 4
+    _feat["lmax"] += 4
 
 
 def level_path(level_id):
@@ -459,6 +466,8 @@ def build_candidate(level_id, name, width, height, feat, rng):
     if max(depth.values()) < min(feat.get("depth", 10 ** 6), int(len(units) * feat.get("ratio", 0.5))):
         return None
     if sum(1 for d in depth.values() if d == 1) < feat.get("free_min", 2):
+        return None
+    if sum(1 for d in depth.values() if d == 1) > feat.get("free_max", 10 ** 6):
         return None
 
     specs = []
